@@ -67,7 +67,7 @@ class GenerationConfig:
     name: str
     description: str
     dataset: Dataset
-    retrieval: str  # name of the retrieval config that feeds the agent's search tool
+    retrieval: RetrievalConfig  # the config behind the agent's search tool, loaded and checked
     generators: tuple[Model, ...]
     runs: int
     prompt_files: tuple[Path, ...]  # system prompt and tool definitions, hashed into the manifest
@@ -149,11 +149,27 @@ def _retrieval(raw: dict, where: str) -> RetrievalConfig:
     )
 
 
+def _retrieval_dependency(name, where: str) -> RetrievalConfig:
+    """Loads the retrieval config a generation config names. The kind is checked before the
+    file is loaded, so a generation config (including the one naming it) is never followed."""
+    path = CONFIGS_DIR / f"{name}.yaml"
+    if not isinstance(name, str) or not path.is_file():
+        raise ConfigError(f"{where}: no config named {name!r} in configs/")
+    raw = yaml.safe_load(path.read_text())
+    if not isinstance(raw, dict) or raw.get("kind") != "retrieval":
+        raise ConfigError(f"{where}: {name!r} is not a retrieval config")
+    try:
+        config = load_config(path)
+    except ConfigError as error:
+        raise ConfigError(f"{where}: {error}") from error
+    assert isinstance(config, RetrievalConfig)  # kind checked above
+    return config
+
+
 def _generation(raw: dict, where: str) -> GenerationConfig:
     keys = {"name", "description", "kind", "dataset", "retrieval", "generators", "runs", "prompt_files"}
     raw = _take(raw, keys, where)
-    if not (CONFIGS_DIR / f"{raw['retrieval']}.yaml").is_file():
-        raise ConfigError(f"{where}.retrieval: no config named {raw['retrieval']!r} in configs/")
+    retrieval = _retrieval_dependency(raw["retrieval"], f"{where}.retrieval")
     if not raw["generators"]:
         raise ConfigError(f"{where}.generators: needs at least one generator")
     generators = tuple(
@@ -167,7 +183,7 @@ def _generation(raw: dict, where: str) -> GenerationConfig:
         name=raw["name"],
         description=raw["description"],
         dataset=_dataset(raw["dataset"], f"{where}.dataset"),
-        retrieval=raw["retrieval"],
+        retrieval=retrieval,
         generators=generators,
         runs=_positive_int(raw["runs"], f"{where}.runs"),
         prompt_files=prompt_files,

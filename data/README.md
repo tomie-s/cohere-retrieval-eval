@@ -24,7 +24,7 @@ Engine tag: `v1.0`, commit `cc22ed2a298833d6a71bc0fd69b47d6ece333ded` (2026-11-2
 | `voyage_query_vectors.json` | `evals/cache/embeddings.json` at `v1.0` | `git show v1.0:<path>` | `ba141fa6ea72` | 2026-12-20 |
 | `engine_v1.0/completion-run1.json` | `evals/results/runs/completion-run1.json` at `v1.0` | `git show v1.0:<path>` | `afdc0906dade` | 2026-12-20 |
 | `engine_v1.0/regression.json` | `evals/regression.json` at `v1.0` | `git show v1.0:<path>` | `9d0281884268` | 2026-12-20 |
-| `cases_v1.jsonl` | Built from `cases.jsonl` | `scripts/build_cases_v1.py` | `bb2ee5ed89b7` | 2026-12-20 |
+| `cases_v1.jsonl` | Built from `cases.jsonl` | `scripts/build_cases_v1.py` | `f85c49a1b039` | 2026-12-20 |
 | `catalogue.jsonl` | Supabase table `financial_tools` (live) | `scripts/snapshot_catalogue.py`, read-only | `ac0223a1668b` | 2026-12-20 |
 | `voyage_tool_vectors.json` | `financial_tools.embedding` (live) | `scripts/snapshot_catalogue.py`, read-only | `2e62487048a8` | 2026-12-20 |
 

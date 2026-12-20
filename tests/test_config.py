@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+import retrieval_eval.config as config_module
 from retrieval_eval.config import (
     CONFIGS_DIR,
     ConfigError,
@@ -53,6 +54,30 @@ def test_generation_config():
     config = load_config(CONFIGS_DIR / "e_generation.yaml")
     assert isinstance(config, GenerationConfig)
     assert [g.model for g in config.generators] == ["claude-haiku-5-5", "command-a-03-2025"]
+    assert config.retrieval == _retrieval("a_engine_parity")
+
+
+def _generation_raw(retrieval) -> dict:
+    return yaml.safe_load((CONFIGS_DIR / "e_generation.yaml").read_text()) | {"retrieval": retrieval}
+
+
+@pytest.mark.parametrize("target, error", [
+    ("prices", "not a retrieval config"),        # exists, but is not an experiment
+    ("e_generation", "not a retrieval config"),  # names itself: must fail, not recurse
+    ("nope", "no config named"),
+    (["a_baseline"], "no config named"),
+])
+def test_generation_needs_a_retrieval_config(tmp_path, target, error):
+    with pytest.raises(ConfigError, match=error):
+        load_config(_write(tmp_path, _generation_raw(target), name="e_generation"))
+
+
+def test_generation_rejects_a_broken_retrieval_config(tmp_path, monkeypatch, raw):
+    del raw["embedder"]["dimension"]
+    _write(tmp_path, raw)
+    monkeypatch.setattr(config_module, "CONFIGS_DIR", tmp_path)
+    with pytest.raises(ConfigError, match=r"retrieval: a_baseline\.yaml\.embedder: missing"):
+        load_config(_write(tmp_path, _generation_raw("a_baseline"), name="e_generation"))
 
 
 def test_every_model_has_a_price_entry():

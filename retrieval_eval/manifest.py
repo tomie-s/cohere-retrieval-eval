@@ -13,7 +13,7 @@ from pathlib import Path
 
 import yaml
 
-from retrieval_eval.config import REPO_ROOT, ExperimentConfig, RetrievalConfig, load_prices
+from retrieval_eval.config import CONFIGS_DIR, REPO_ROOT, ExperimentConfig, RetrievalConfig, load_prices
 
 RUNS_DIR = REPO_ROOT / "runs"
 PACKAGES = ("cohere", "httpx", "anthropic")
@@ -80,17 +80,29 @@ def environment() -> dict:
     return {"python": platform.python_version(), "packages": versions}
 
 
-def build_manifest(config: ExperimentConfig, config_path: Path, run_id: str, now: datetime) -> dict:
+def config_file(path: Path) -> dict:
+    return {"path": _relative(path), "sha256": sha256_file(path), "contents": yaml.safe_load(path.read_text())}
+
+
+def retrieval_dependency(config: RetrievalConfig) -> dict:
+    """A generation run's retrieval settings, recorded in full: they decide what context the
+    generators see, so a change to them has to show up in the generation manifest."""
     return {
+        "experiment": config.name,
+        "config": config_file(CONFIGS_DIR / f"{config.name}.yaml"),
+        "models": models(config),
+        "prompt": prompt_hash(config),
+        "search": asdict(config.search),
+    }
+
+
+def build_manifest(config: ExperimentConfig, config_path: Path, run_id: str, now: datetime) -> dict:
+    manifest = {
         "run_id": run_id,
         "date": now.isoformat(timespec="seconds"),
         "experiment": config.name,
         "kind": "retrieval" if isinstance(config, RetrievalConfig) else "generation",
-        "config": {
-            "path": _relative(config_path),
-            "sha256": sha256_file(config_path),
-            "contents": yaml.safe_load(config_path.read_text()),
-        },
+        "config": config_file(config_path),
         "models": models(config),
         "prompt": prompt_hash(config),
         "dataset": dataset(config),
@@ -98,6 +110,9 @@ def build_manifest(config: ExperimentConfig, config_path: Path, run_id: str, now
         "prices": load_prices(),
         "environment": environment(),
     }
+    if not isinstance(config, RetrievalConfig):
+        manifest["retrieval"] = retrieval_dependency(config.retrieval)
+    return manifest
 
 
 def start_run(

@@ -53,7 +53,9 @@ And a `language`: `en` (47 cases) or `fr` (8 cases).
 - **Conflicting constraints (3):** a product named that is not available in Canada
   (`conf-01`), consolidation without a new loan (`conf-02`), and a premium rewards card with
   bad credit (`conf-03`). Each is labelled with the products that meet the request's real,
-  achievable need.
+  achievable need. Labels follow the catalogue text, not outside knowledge: a product counts
+  only if its catalogue entry is marked available in Canada and says it does what the request
+  needs.
 - **French (6):** direct translations of six English cases (`inv-01`, `sav-01`, `bud-01`,
   `debt-02`, `cred-01`, `edge-05`), with their labels copied unchanged. With the engine's
   existing French case (`edge-06`), 7 French cases are scored for retrieval. Because each new

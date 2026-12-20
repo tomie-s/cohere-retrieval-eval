@@ -65,10 +65,14 @@ def new_cases(by_id: dict) -> list[dict]:
         _case("conf-01", "investing", "conflicting", "en",
               "I live in Toronto and want to use Robinhood to buy US stocks.",
               ["recommendation"], "match",
-              ideal=["Wealthsimple Trade", "Questrade", "Interactive Brokers Canada", "Moomoo",
-                     "National Bank Direct Brokerage", "Qtrade Direct Investing"],
+              # Every catalogue product marked available in Canada whose catalogue text says
+              # it trades US stocks. Labels follow the catalogue text, not outside knowledge.
+              ideal=["Wealthsimple Trade", "Wealthsimple", "Questrade", "Interactive Brokers Canada",
+                     "Moomoo", "National Bank Direct Brokerage", "TD Easy Trade",
+                     "Desjardins Online Brokerage", "Tiger Brokers"],
               forbidden=["Robinhood"], categories=["Investing"],
-              notes="Names a product that is not available in Canada."),
+              notes="Names a product that is not available in Canada. Ideal: every product "
+                    "available in Canada whose catalogue text says it trades US stocks."),
         _case("conf-02", "debt", "conflicting", "en",
               "I want to consolidate my credit card debt into one payment, but I don't want to take out a new loan.",
               ["recommendation"], "match",
