@@ -34,7 +34,7 @@ python scripts/check_cohere_key.py
 ```
 retrieval_eval/  library code: interfaces, embedders, rerankers, generators, metrics
 configs/         one YAML file per experiment
-data/            catalogue and eval cases pinned from the engine v1.0 tag
+data/            catalogue and eval cases from the engine v1.0 tag (sources in data/README.md)
 scripts/         entry points and one-off checks
 tests/           offline tests; tests that call paid APIs are marked `live`
 docs/            methodology, error analysis, sovereignty scorecard
