@@ -24,8 +24,8 @@ def test_manifest_has_every_required_field(tmp_path):
     assert REQUIRED <= manifest.keys()
     assert [(m["role"], m["model"]) for m in manifest["models"]] == [
         ("embedder", "embed-v4.0"), ("reranker", "rerank-v3.5")]
-    assert manifest["dataset"]["version"] == "engine-v1.0"
-    assert manifest["dataset"]["cases"]["rows"] == 43
+    assert manifest["dataset"]["version"] == "v1"
+    assert manifest["dataset"]["cases"]["rows"] == 55
     assert len(manifest["git"]["sha"]) == 40
     assert manifest["date"] == "2026-12-20T15:30:00+00:00"
     assert "rerank-v3.5" in manifest["prices"]["models"]

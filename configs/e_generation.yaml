@@ -4,8 +4,8 @@ description: >
   prompts, tools and retrieval. Three runs each so run-to-run variation is visible.
 kind: generation
 dataset:
-  version: engine-v1.0
-  cases: data/cases.jsonl
+  version: v1
+  cases: data/cases_v1.jsonl
   catalogue: data/catalogue.jsonl
 # The agent's search tool behaves like production.
 retrieval: a_engine_parity

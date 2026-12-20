@@ -1,7 +1,18 @@
 # Data
 
-Inputs copied from the Dascet AI Engine. Files here are never edited in place. A new
-version of the dataset gets new files and a new row below.
+Inputs copied from the Dascet AI Engine, plus the eval's own dataset v1 built from them.
+Files here are never edited in place. A new version of the dataset gets new files and a new
+row below. `tests/test_data.py` fails if any file stops matching its recorded hash.
+
+## Dataset versions
+
+| Version | Cases file | Cases | Built from |
+| --- | --- | --- | --- |
+| `engine-v1.0` | `cases.jsonl` | 43 | The engine's cases, copied unchanged |
+| `v1` | `cases_v1.jsonl` | 55 | `engine-v1.0` plus scenario tags and 12 new cases |
+
+`v1` is built by `scripts/build_cases_v1.py`. How cases are tagged and labelled is in
+`docs/methodology.md`.
 
 Engine tag: `v1.0`, commit `cc22ed2a298833d6a71bc0fd69b47d6ece333ded` (2026-11-29).
 
@@ -13,6 +24,7 @@ Engine tag: `v1.0`, commit `cc22ed2a298833d6a71bc0fd69b47d6ece333ded` (2026-11-2
 | `voyage_query_vectors.json` | `evals/cache/embeddings.json` at `v1.0` | `git show v1.0:<path>` | `ba141fa6ea72` | 2026-12-20 |
 | `engine_v1.0/completion-run1.json` | `evals/results/runs/completion-run1.json` at `v1.0` | `git show v1.0:<path>` | `afdc0906dade` | 2026-12-20 |
 | `engine_v1.0/regression.json` | `evals/regression.json` at `v1.0` | `git show v1.0:<path>` | `9d0281884268` | 2026-12-20 |
+| `cases_v1.jsonl` | Built from `cases.jsonl` | `scripts/build_cases_v1.py` | `bb2ee5ed89b7` | 2026-12-20 |
 | `catalogue.jsonl` | Supabase table `financial_tools` (live) | `scripts/snapshot_catalogue.py`, read-only | `ac0223a1668b` | 2026-12-20 |
 | `voyage_tool_vectors.json` | `financial_tools.embedding` (live) | `scripts/snapshot_catalogue.py`, read-only | `2e62487048a8` | 2026-12-20 |
 
@@ -20,6 +32,10 @@ Engine tag: `v1.0`, commit `cc22ed2a298833d6a71bc0fd69b47d6ece333ded` (2026-11-2
 
 - **`cases.jsonl`**: the engine's 43 eval cases. 28 expect a match (scored with hit@k and
   MRR), 2 expect no match, and 13 skip retrieval (scored end to end only).
+- **`cases_v1.jsonl`**: dataset v1. The 43 engine cases, unchanged except for two added fields
+  (`scenario` and `language`), plus 12 new cases: 3 with conflicting constraints, 6 French
+  translations of English cases (labels copied), and 3 more no-match cases. 37 expect a match,
+  5 expect no match, 13 skip retrieval.
 - **`voyage_query_vectors.json`**: the engine's cached voyage-3-lite query vectors (512-dim),
   keyed by `sha256("voyage-3-lite|query|" + query prefix + query)`. Reusing them means the
   Voyage baseline needs no new paid calls.

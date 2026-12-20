@@ -2,8 +2,8 @@ name: a_baseline
 description: Variant A. Voyage embeddings, no rerank, ranked without a similarity cutoff.
 kind: retrieval
 dataset:
-  version: engine-v1.0
-  cases: data/cases.jsonl
+  version: v1
+  cases: data/cases_v1.jsonl
   catalogue: data/catalogue.jsonl
 query_prefix: "Canadian financial product discovery request: "
 document_template: engine-v1.0-buildToolText

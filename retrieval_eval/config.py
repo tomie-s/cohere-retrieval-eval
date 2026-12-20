@@ -7,6 +7,8 @@ from pathlib import Path
 
 import yaml
 
+from retrieval_eval.cases import CaseError, load_cases
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CONFIGS_DIR = REPO_ROOT / "configs"
 PRICES_PATH = CONFIGS_DIR / "prices.yaml"
@@ -104,6 +106,10 @@ def _dataset(raw: dict, where: str) -> Dataset:
     for key, path in paths.items():
         if not path.is_file():
             raise ConfigError(f"{where}.{key}: {raw[key]} does not exist")
+    try:
+        load_cases(paths["cases"])
+    except CaseError as error:
+        raise ConfigError(f"{where}.cases: {error}") from error
     return Dataset(version=str(raw["version"]), **paths)
 
 

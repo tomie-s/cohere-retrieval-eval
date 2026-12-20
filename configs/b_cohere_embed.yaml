@@ -2,8 +2,8 @@ name: b_cohere_embed
 description: Variant B. Cohere embeddings, no rerank. Does Cohere's embedding beat Voyage here?
 kind: retrieval
 dataset:
-  version: engine-v1.0
-  cases: data/cases.jsonl
+  version: v1
+  cases: data/cases_v1.jsonl
   catalogue: data/catalogue.jsonl
 query_prefix: "Canadian financial product discovery request: "
 document_template: engine-v1.0-buildToolText

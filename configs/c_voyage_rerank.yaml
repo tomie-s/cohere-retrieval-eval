@@ -2,8 +2,8 @@ name: c_voyage_rerank
 description: Variant C. Voyage top 20, reranked by Cohere. Isolates the effect of reranking.
 kind: retrieval
 dataset:
-  version: engine-v1.0
-  cases: data/cases.jsonl
+  version: v1
+  cases: data/cases_v1.jsonl
   catalogue: data/catalogue.jsonl
 query_prefix: "Canadian financial product discovery request: "
 document_template: engine-v1.0-buildToolText
