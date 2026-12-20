@@ -1,0 +1,18 @@
+name: a_baseline
+description: Variant A. Voyage embeddings, no rerank, ranked without a similarity cutoff.
+kind: retrieval
+dataset:
+  version: engine-v1.0
+  cases: data/cases.jsonl
+  catalogue: data/catalogue.jsonl
+query_prefix: "Canadian financial product discovery request: "
+document_template: engine-v1.0-buildToolText
+embedder:
+  provider: voyage
+  model: voyage-3-lite
+  dimension: 512
+reranker: null
+search:
+  top_k: 5
+  threshold: null
+  canada_filter: true

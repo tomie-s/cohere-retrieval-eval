@@ -1,0 +1,43 @@
+# List prices in USD, copied whole into every run manifest. Cost is computed from each
+# call's billed units, so updating a price here never needs a rerun.
+# A price of null means the provider does not publish one; those costs are reported as
+# unknown, with the billed units still recorded.
+checked: "2026-12-20"
+
+models:
+  voyage-3-lite:
+    source: https://docs.voyageai.com/docs/pricing
+    note: Listed under older models, with no free-token allowance.
+    units:
+      input_tokens: {usd: 0.02, per: 1000000}
+
+  embed-v4.0:
+    source: https://cohere.com/pricing
+    note: Not published (pricing page says contact sales). Trial key calls are free.
+    units:
+      input_tokens: {usd: null, per: 1000000}
+
+  rerank-v3.5:
+    source: https://cohere.com/pricing
+    note: >
+      Not published. One search unit is one query with up to 100 documents; documents
+      over 500 tokens (with the query) are split and count as more than one.
+      Trial key calls are free.
+    units:
+      search_units: {usd: null, per: 1000}
+
+  command-a-03-2025:
+    source: https://cohere.com/pricing
+    note: Not published (only legacy Command prices are listed). Trial key calls are free.
+    units:
+      input_tokens: {usd: null, per: 1000000}
+      output_tokens: {usd: null, per: 1000000}
+
+  claude-haiku-5-5:
+    source: https://platform.claude.com/docs/en/about-claude/pricing
+    note: Prompts up to 100,000 tokens (longer prompts cost more). Cache write is the 5-minute price.
+    units:
+      input_tokens: {usd: 0.10, per: 1000000}
+      output_tokens: {usd: 0.50, per: 1000000}
+      cache_write_tokens: {usd: 0.125, per: 1000000}
+      cache_read_tokens: {usd: 0.01, per: 1000000}

@@ -1,0 +1,20 @@
+name: e_generation
+description: >
+  Variant E. Claude Haiku vs Cohere Command in the same Python agent loop, with the same
+  prompts, tools and retrieval. Three runs each so run-to-run variation is visible.
+kind: generation
+dataset:
+  version: engine-v1.0
+  cases: data/cases.jsonl
+  catalogue: data/catalogue.jsonl
+# The agent's search tool behaves like production.
+retrieval: a_engine_parity
+generators:
+  - provider: anthropic
+    model: claude-haiku-5-5
+  - provider: cohere
+    model: command-a-03-2025
+runs: 3
+# The engine's system prompt and tool definitions, copied from v1.0 when the agent loop is
+# ported. Empty until then.
+prompt_files: []

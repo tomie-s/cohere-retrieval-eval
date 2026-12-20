@@ -1,0 +1,20 @@
+name: a_engine_parity
+description: >
+  Variant A with the engine's exact production settings (threshold 0.45, top 5,
+  Canada-only filter). Must reproduce hit@5 of 25 of 28 before anything else is compared.
+kind: retrieval
+dataset:
+  version: engine-v1.0
+  cases: data/cases.jsonl
+  catalogue: data/catalogue.jsonl
+query_prefix: "Canadian financial product discovery request: "
+document_template: engine-v1.0-buildToolText
+embedder:
+  provider: voyage
+  model: voyage-3-lite
+  dimension: 512
+reranker: null
+search:
+  top_k: 5
+  threshold: 0.45
+  canada_filter: true

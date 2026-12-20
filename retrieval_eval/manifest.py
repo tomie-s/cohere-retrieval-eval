@@ -1,0 +1,113 @@
+"""Every run gets its own folder under runs/ with a manifest.json written before any API call,
+so even a run that crashes records exactly what it was: model IDs, prompt hash, dataset
+version, git SHA, date and the price table in force."""
+
+import hashlib
+import json
+import platform
+import subprocess
+from dataclasses import asdict
+from datetime import UTC, datetime
+from importlib import metadata
+from pathlib import Path
+
+import yaml
+
+from retrieval_eval.config import REPO_ROOT, ExperimentConfig, RetrievalConfig, load_prices
+
+RUNS_DIR = REPO_ROOT / "runs"
+PACKAGES = ("cohere", "httpx", "anthropic")
+
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _sha256_json(value) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def _relative(path: Path) -> str:
+    return str(path.relative_to(REPO_ROOT)) if path.is_relative_to(REPO_ROOT) else str(path)
+
+
+def prompt_hash(config: ExperimentConfig) -> dict:
+    """What the models are told. Retrieval: the query prefix and the tool-text template.
+    Generation: the exact bytes of the system prompt and tool definition files."""
+    if isinstance(config, RetrievalConfig):
+        inputs = {"query_prefix": config.query_prefix, "document_template": config.document_template}
+    else:
+        inputs = {_relative(p): sha256_file(p) for p in sorted(config.prompt_files)}
+    return {"sha256": _sha256_json(inputs), "inputs": inputs}
+
+
+def models(config: ExperimentConfig) -> list[dict]:
+    if isinstance(config, RetrievalConfig):
+        rows = [{"role": "embedder", **asdict(config.embedder)}]
+        if config.reranker:
+            rows.append({"role": "reranker", **asdict(config.reranker)})
+        return rows
+    return [{"role": "generator", **asdict(g)} for g in config.generators]
+
+
+def dataset(config: ExperimentConfig) -> dict:
+    def describe(path: Path) -> dict:
+        lines = [line for line in path.read_text().splitlines() if line.strip()]
+        return {"path": _relative(path), "sha256": sha256_file(path), "rows": len(lines)}
+
+    return {
+        "version": config.dataset.version,
+        "cases": describe(config.dataset.cases),
+        "catalogue": describe(config.dataset.catalogue),
+    }
+
+
+def git_state() -> dict:
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True).stdout.strip()
+
+    # A dirty tree means the code that ran is not exactly the commit recorded here.
+    return {"sha": git("rev-parse", "HEAD") or None, "dirty": bool(git("status", "--porcelain"))}
+
+
+def environment() -> dict:
+    versions = {}
+    for name in PACKAGES:
+        try:
+            versions[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            versions[name] = None
+    return {"python": platform.python_version(), "packages": versions}
+
+
+def build_manifest(config: ExperimentConfig, config_path: Path, run_id: str, now: datetime) -> dict:
+    return {
+        "run_id": run_id,
+        "date": now.isoformat(timespec="seconds"),
+        "experiment": config.name,
+        "kind": "retrieval" if isinstance(config, RetrievalConfig) else "generation",
+        "config": {
+            "path": _relative(config_path),
+            "sha256": sha256_file(config_path),
+            "contents": yaml.safe_load(config_path.read_text()),
+        },
+        "models": models(config),
+        "prompt": prompt_hash(config),
+        "dataset": dataset(config),
+        "git": git_state(),
+        "prices": load_prices(),
+        "environment": environment(),
+    }
+
+
+def start_run(
+    config: ExperimentConfig, config_path: Path, runs_dir: Path = RUNS_DIR, now: datetime | None = None
+) -> Path:
+    """Creates runs/<UTC time>_<experiment>/ with manifest.json and returns the folder."""
+    now = now or datetime.now(UTC)
+    run_id = f"{now:%Y%m%dT%H%M%SZ}_{config.name}"
+    run_dir = runs_dir / run_id
+    run_dir.mkdir(parents=True)  # fails if the folder exists, so a run is never overwritten
+    manifest = build_manifest(config, Path(config_path).resolve(), run_id, now)
+    (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+    return run_dir

@@ -1,0 +1,21 @@
+name: d_cohere_stack
+description: Variant D. Cohere embeddings top 20, reranked by Cohere. The full Cohere stack.
+kind: retrieval
+dataset:
+  version: engine-v1.0
+  cases: data/cases.jsonl
+  catalogue: data/catalogue.jsonl
+query_prefix: "Canadian financial product discovery request: "
+document_template: engine-v1.0-buildToolText
+embedder:
+  provider: cohere
+  model: embed-v4.0
+  dimension: 1536
+reranker:
+  provider: cohere
+  model: rerank-v3.5
+  candidates: 20
+search:
+  top_k: 5
+  threshold: null
+  canada_filter: true

@@ -1,0 +1,183 @@
+"""Loads one experiment config (configs/*.yaml) and rejects anything malformed before a run
+starts, so a typo cannot cost a paid run. The format is documented in configs/README.md."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+CONFIGS_DIR = REPO_ROOT / "configs"
+PRICES_PATH = CONFIGS_DIR / "prices.yaml"
+
+PROVIDERS = {"voyage", "cohere", "anthropic"}
+
+
+class ConfigError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class Dataset:
+    version: str  # label from data/README.md, e.g. "engine-v1.0"
+    cases: Path
+    catalogue: Path
+
+
+@dataclass(frozen=True)
+class Model:
+    provider: str
+    model: str
+
+
+@dataclass(frozen=True)
+class EmbedderConfig(Model):
+    dimension: int
+
+
+@dataclass(frozen=True)
+class RerankerConfig(Model):
+    candidates: int  # how many embedding results are passed to the reranker
+
+
+@dataclass(frozen=True)
+class Search:
+    top_k: int
+    threshold: float | None  # minimum similarity; None ranks without a cutoff
+    canada_filter: bool  # the engine's rule: drop non-Canadian tools if any Canadian one is returned
+
+
+@dataclass(frozen=True)
+class RetrievalConfig:
+    name: str
+    description: str
+    dataset: Dataset
+    query_prefix: str
+    document_template: str
+    embedder: EmbedderConfig
+    reranker: RerankerConfig | None
+    search: Search
+
+
+@dataclass(frozen=True)
+class GenerationConfig:
+    name: str
+    description: str
+    dataset: Dataset
+    retrieval: str  # name of the retrieval config that feeds the agent's search tool
+    generators: tuple[Model, ...]
+    runs: int
+    prompt_files: tuple[Path, ...]  # system prompt and tool definitions, hashed into the manifest
+
+
+ExperimentConfig = RetrievalConfig | GenerationConfig
+
+
+def _take(raw: dict, keys: set[str], where: str) -> dict:
+    """The mapping must have exactly these keys: a missing or misspelled key is an error."""
+    if not isinstance(raw, dict):
+        raise ConfigError(f"{where}: expected a mapping, got {type(raw).__name__}")
+    if missing := keys - raw.keys():
+        raise ConfigError(f"{where}: missing {sorted(missing)}")
+    if extra := raw.keys() - keys:
+        raise ConfigError(f"{where}: unknown {sorted(extra)}")
+    return raw
+
+
+def _model(raw: dict, where: str, extra: set[str] = frozenset()) -> dict:
+    raw = _take(raw, {"provider", "model"} | extra, where)
+    if raw["provider"] not in PROVIDERS:
+        raise ConfigError(f"{where}: provider must be one of {sorted(PROVIDERS)}")
+    return raw
+
+
+def _positive_int(value, where: str) -> int:
+    if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+        raise ConfigError(f"{where}: must be a positive integer, got {value!r}")
+    return value
+
+
+def _dataset(raw: dict, where: str) -> Dataset:
+    raw = _take(raw, {"version", "cases", "catalogue"}, where)
+    paths = {key: REPO_ROOT / raw[key] for key in ("cases", "catalogue")}
+    for key, path in paths.items():
+        if not path.is_file():
+            raise ConfigError(f"{where}.{key}: {raw[key]} does not exist")
+    return Dataset(version=str(raw["version"]), **paths)
+
+
+def _retrieval(raw: dict, where: str) -> RetrievalConfig:
+    keys = {"name", "description", "kind", "dataset", "query_prefix", "document_template",
+            "embedder", "reranker", "search"}
+    raw = _take(raw, keys, where)
+
+    embedder = _model(raw["embedder"], f"{where}.embedder", {"dimension"})
+    _positive_int(embedder["dimension"], f"{where}.embedder.dimension")
+
+    search = _take(raw["search"], {"top_k", "threshold", "canada_filter"}, f"{where}.search")
+    top_k = _positive_int(search["top_k"], f"{where}.search.top_k")
+    threshold = search["threshold"]
+    if threshold is not None and not (isinstance(threshold, (int, float)) and -1 <= threshold <= 1):
+        raise ConfigError(f"{where}.search.threshold: must be null or a similarity in [-1, 1]")
+    if not isinstance(search["canada_filter"], bool):
+        raise ConfigError(f"{where}.search.canada_filter: must be true or false")
+
+    reranker = None
+    if raw["reranker"] is not None:
+        r = _model(raw["reranker"], f"{where}.reranker", {"candidates"})
+        candidates = _positive_int(r["candidates"], f"{where}.reranker.candidates")
+        if candidates < top_k:
+            raise ConfigError(f"{where}.reranker.candidates: must be at least search.top_k ({top_k})")
+        reranker = RerankerConfig(provider=r["provider"], model=r["model"], candidates=candidates)
+
+    return RetrievalConfig(
+        name=raw["name"],
+        description=raw["description"],
+        dataset=_dataset(raw["dataset"], f"{where}.dataset"),
+        query_prefix=raw["query_prefix"],
+        document_template=raw["document_template"],
+        embedder=EmbedderConfig(**embedder),
+        reranker=reranker,
+        search=Search(top_k=top_k, threshold=threshold, canada_filter=search["canada_filter"]),
+    )
+
+
+def _generation(raw: dict, where: str) -> GenerationConfig:
+    keys = {"name", "description", "kind", "dataset", "retrieval", "generators", "runs", "prompt_files"}
+    raw = _take(raw, keys, where)
+    if not (CONFIGS_DIR / f"{raw['retrieval']}.yaml").is_file():
+        raise ConfigError(f"{where}.retrieval: no config named {raw['retrieval']!r} in configs/")
+    if not raw["generators"]:
+        raise ConfigError(f"{where}.generators: needs at least one generator")
+    generators = tuple(
+        Model(**_model(g, f"{where}.generators[{i}]")) for i, g in enumerate(raw["generators"])
+    )
+    prompt_files = tuple(REPO_ROOT / p for p in raw["prompt_files"] or [])
+    for path in prompt_files:
+        if not path.is_file():
+            raise ConfigError(f"{where}.prompt_files: {path.relative_to(REPO_ROOT)} does not exist")
+    return GenerationConfig(
+        name=raw["name"],
+        description=raw["description"],
+        dataset=_dataset(raw["dataset"], f"{where}.dataset"),
+        retrieval=raw["retrieval"],
+        generators=generators,
+        runs=_positive_int(raw["runs"], f"{where}.runs"),
+        prompt_files=prompt_files,
+    )
+
+
+def load_config(path: Path | str) -> ExperimentConfig:
+    path = Path(path)
+    where = path.name
+    raw = yaml.safe_load(path.read_text())
+    if not isinstance(raw, dict) or raw.get("kind") not in {"retrieval", "generation"}:
+        raise ConfigError(f"{where}: kind must be 'retrieval' or 'generation'")
+    if raw.get("name") != path.stem:
+        raise ConfigError(f"{where}: name must match the file name ({path.stem!r})")
+    return _retrieval(raw, where) if raw["kind"] == "retrieval" else _generation(raw, where)
+
+
+def load_prices(path: Path = PRICES_PATH) -> dict:
+    """The price table, copied whole into every manifest."""
+    return yaml.safe_load(path.read_text())
