@@ -25,10 +25,14 @@ def test_one_config_per_variant():
     assert {p.stem[0] for p in EXPERIMENTS} == set("abcde")
 
 
+def _retrieval(name: str) -> RetrievalConfig:
+    config = load_config(CONFIGS_DIR / f"{name}.yaml")
+    assert isinstance(config, RetrievalConfig)
+    return config
+
+
 def test_variants_differ_only_where_intended():
-    a, b, c, d = (load_config(CONFIGS_DIR / f"{n}.yaml") for n in
-                  ("a_baseline", "b_cohere_embed", "c_voyage_rerank", "d_cohere_stack"))
-    assert all(isinstance(x, RetrievalConfig) for x in (a, b, c, d))
+    a, b, c, d = (_retrieval(n) for n in ("a_baseline", "b_cohere_embed", "c_voyage_rerank", "d_cohere_stack"))
     # Same queries, prompts and search settings everywhere; only the models change.
     for x in (b, c, d):
         assert (x.dataset, x.query_prefix, x.document_template, x.search) == (
@@ -39,7 +43,7 @@ def test_variants_differ_only_where_intended():
 
 
 def test_engine_parity_matches_engine_settings():
-    config = load_config(CONFIGS_DIR / "a_engine_parity.yaml")
+    config = _retrieval("a_engine_parity")
     assert config.query_prefix == "Canadian financial product discovery request: "
     assert (config.search.threshold, config.search.top_k, config.search.canada_filter) == (0.45, 5, True)
     assert (config.embedder.model, config.embedder.dimension) == ("voyage-3-lite", 512)

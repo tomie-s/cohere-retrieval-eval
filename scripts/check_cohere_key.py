@@ -31,6 +31,9 @@ def main() -> int:
     )
     embeddings = response.embeddings
     vectors = getattr(embeddings, "float_", None) or getattr(embeddings, "float", None)
+    if not vectors:
+        print(f"Cohere returned no float embeddings for {MODEL}. The SDK response shape may have changed.")
+        return 1
     print(f"OK: {MODEL} returned a vector of length {len(vectors[0])}")
     return 0
 

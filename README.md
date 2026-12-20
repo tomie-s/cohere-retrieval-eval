@@ -24,9 +24,16 @@ latency, cost per request and per successful task.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # runtime packages plus pyright
 cp .env.example .env   # then add your keys
 python scripts/check_cohere_key.py
+```
+
+Checks (offline, free):
+
+```bash
+pytest -m "not live"   # tests that make no paid API calls
+pyright                # type check
 ```
 
 ## Layout

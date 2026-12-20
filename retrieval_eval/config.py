@@ -1,6 +1,7 @@
 """Loads one experiment config (configs/*.yaml) and rejects anything malformed before a run
 starts, so a typo cannot cost a paid run. The format is documented in configs/README.md."""
 
+from collections.abc import Set
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -84,7 +85,7 @@ def _take(raw: dict, keys: set[str], where: str) -> dict:
     return raw
 
 
-def _model(raw: dict, where: str, extra: set[str] = frozenset()) -> dict:
+def _model(raw: dict, where: str, extra: Set[str] = frozenset()) -> dict:
     raw = _take(raw, {"provider", "model"} | extra, where)
     if raw["provider"] not in PROVIDERS:
         raise ConfigError(f"{where}: provider must be one of {sorted(PROVIDERS)}")
