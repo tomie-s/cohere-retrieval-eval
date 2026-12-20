@@ -1,0 +1,24 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# API caches (embeddings, rerank results). They can be regenerated and may be large.
+cache/
+
+# Raw run output. Curated results and charts are committed on purpose later.
+runs/
+
+# OS and editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local working notes for Claude Code (links to private planning docs)
+CLAUDE.md
