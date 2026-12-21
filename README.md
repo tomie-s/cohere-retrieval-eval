@@ -1,10 +1,12 @@
 # Cohere API Retrieval Evaluation
 
+[![CI](https://github.com/tomie-s/cohere-retrieval-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/tomie-s/cohere-retrieval-eval/actions/workflows/ci.yml)
+
 Does Cohere's Embed and Rerank improve tool retrieval in the Dascet AI Engine, and how does
 Cohere Command compare with Claude Haiku in the agent? Same queries, same metrics, different setups.
 
-**Status:** variant A reproduced (engine parity: hit@5 25 of 28, matching the engine case by
-case). Variants B to D are next.
+**Status:** variants A and B measured (variant A reproduces the engine's hit@5 of 25 of 28
+case by case). Variants C and D, with Cohere Rerank, are next.
 
 ## Variants
 
@@ -30,7 +32,7 @@ cp .env.example .env   # then add your keys
 python scripts/check_cohere_key.py
 ```
 
-Checks (offline, free):
+Checks (offline, free; CI runs both on every push, with no API keys):
 
 ```bash
 pytest -m "not live"   # tests that make no paid API calls
