@@ -3,7 +3,8 @@
 Does Cohere's Embed and Rerank improve tool retrieval in the Dascet AI Engine, and how does
 Cohere Command compare with Claude Haiku in the agent? Same queries, same metrics, different setups.
 
-**Status:** setup in progress. No experiments have run yet.
+**Status:** variant A reproduced (engine parity: hit@5 25 of 28, matching the engine case by
+case). Variants B to D are next.
 
 ## Variants
 
@@ -35,6 +36,18 @@ Checks (offline, free):
 pytest -m "not live"   # tests that make no paid API calls
 pyright                # type check
 ```
+
+Run a retrieval experiment (output in `runs/`, gitignored):
+
+```bash
+python scripts/run_retrieval.py configs/a_engine_parity.yaml           # cached vectors only
+python scripts/run_retrieval.py configs/a_baseline.yaml --allow-paid     # embed what is not cached
+```
+
+Each tool is embedded as the text built by the template its config names (in
+`retrieval_eval/tool_text.py`). The engine's template, `engine-v1.0-buildToolText`, joins the
+name, tagline, description, categories, target situations, key features, experience level,
+pricing and Canadian availability, one labelled line each.
 
 ## Layout
 

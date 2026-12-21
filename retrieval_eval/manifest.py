@@ -14,6 +14,7 @@ from pathlib import Path
 import yaml
 
 from retrieval_eval.config import CONFIGS_DIR, REPO_ROOT, ExperimentConfig, RetrievalConfig, load_prices
+from retrieval_eval.tool_text import template_sha256
 
 RUNS_DIR = REPO_ROOT / "runs"
 PACKAGES = ("cohere", "httpx", "anthropic")
@@ -32,10 +33,15 @@ def _relative(path: Path) -> str:
 
 
 def prompt_hash(config: ExperimentConfig) -> dict:
-    """What the models are told. Retrieval: the query prefix and the tool-text template.
-    Generation: the exact bytes of the system prompt and tool definition files."""
+    """What the models are told. Retrieval: the query prefix, the tool-text template's name and
+    a hash of its source code (so editing the template changes the hash). Generation: the
+    exact bytes of the system prompt and tool definition files."""
     if isinstance(config, RetrievalConfig):
-        inputs = {"query_prefix": config.query_prefix, "document_template": config.document_template}
+        inputs = {
+            "query_prefix": config.query_prefix,
+            "document_template": config.document_template,
+            "document_template_sha256": template_sha256(config.document_template),
+        }
     else:
         inputs = {_relative(p): sha256_file(p) for p in sorted(config.prompt_files)}
     return {"sha256": _sha256_json(inputs), "inputs": inputs}

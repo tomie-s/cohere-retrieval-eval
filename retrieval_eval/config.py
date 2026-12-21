@@ -8,6 +8,7 @@ from pathlib import Path
 import yaml
 
 from retrieval_eval.cases import CaseError, load_cases
+from retrieval_eval.tool_text import TEMPLATES
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CONFIGS_DIR = REPO_ROOT / "configs"
@@ -128,6 +129,9 @@ def _retrieval(raw: dict, where: str) -> RetrievalConfig:
         raise ConfigError(f"{where}.search.threshold: must be null or a similarity in [-1, 1]")
     if not isinstance(search["canada_filter"], bool):
         raise ConfigError(f"{where}.search.canada_filter: must be true or false")
+
+    if raw["document_template"] not in TEMPLATES:
+        raise ConfigError(f"{where}.document_template: must be one of {sorted(TEMPLATES)}")
 
     reranker = None
     if raw["reranker"] is not None:

@@ -19,6 +19,7 @@ BilledUnits = dict[str, int]
 class Embeddings:
     vectors: list[list[float]]  # one vector per input text, in input order
     billed_units: BilledUnits = field(default_factory=dict)
+    requests: int = 1  # HTTP requests sent, retries included (large inputs are batched)
 
 
 @dataclass(frozen=True)
