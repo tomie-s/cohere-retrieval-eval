@@ -52,6 +52,8 @@ docs/            methodology, error analysis, sovereignty scorecard
 - This repo never changes the engine repo or the live Railway deployment.
 - Cohere vectors live in a local cache. The production pgvector table is not touched.
 - API keys stay in `.env`, which is gitignored.
+- Code may be ported from the Dascet AI Engine (same author), with the source file named in a
+  comment. Code adapted from anywhere else credits its source the same way.
 - Results are reported as they come out, even if Voyage or Haiku wins.
 
 ## Results
