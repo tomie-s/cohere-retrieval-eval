@@ -7,6 +7,7 @@ Usage (from the repo root, with the venv active):
 """
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
@@ -25,6 +26,7 @@ def main() -> int:
     args = parser.parse_args()
 
     load_dotenv()
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")  # shows every retry
     config = load_config(args.config)
     if not isinstance(config, RetrievalConfig):
         print(f"{args.config} is not a retrieval config")

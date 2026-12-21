@@ -59,6 +59,7 @@ class CachedEmbedder:
         self.embedder, self.cache, self.seeds, self.allow_paid = embedder, cache, seeds, allow_paid
         self.billed_units: BilledUnits = {}
         self.http_requests = 0
+        self.http_retries = 0
 
     def _lookup(self, text: str, input_type: InputType) -> list[float] | None:
         cached = self.cache.get(text, input_type)
@@ -78,6 +79,7 @@ class CachedEmbedder:
                 )
             result = self.embedder.embed(missing, input_type)
             self.http_requests += result.requests
+            self.http_retries += result.retries
             for unit, count in result.billed_units.items():
                 self.billed_units[unit] = self.billed_units.get(unit, 0) + count
             for text, vector in zip(missing, result.vectors, strict=True):

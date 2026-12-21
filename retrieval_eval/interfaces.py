@@ -20,6 +20,7 @@ class Embeddings:
     vectors: list[list[float]]  # one vector per input text, in input order
     billed_units: BilledUnits = field(default_factory=dict)
     requests: int = 1  # HTTP requests sent, retries included (large inputs are batched)
+    retries: int = 0  # how many of those requests were retries
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,8 @@ class RerankHit:
 class Reranked:
     hits: list[RerankHit]  # best first
     billed_units: BilledUnits = field(default_factory=dict)
+    requests: int = 1  # HTTP requests sent, retries included
+    retries: int = 0
 
 
 @dataclass(frozen=True)

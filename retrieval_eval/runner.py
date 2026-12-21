@@ -115,7 +115,7 @@ def embed_tools(
         "tools": len(vectors),
         "dimension": config.embedder.dimension,
         "source": "engine pinned vectors" if uses_engine_tool_vectors(config) else str(cache_path),
-        "usage": {"embed_http_requests": embedder.http_requests, "billed_units": embedder.billed_units},
+        "usage": {"embed_http_requests": embedder.http_requests, "embed_retries": embedder.http_retries, "billed_units": embedder.billed_units},
         "git_dirty": manifest["git"]["dirty"],
     }
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
@@ -159,7 +159,7 @@ def run(
         })
 
     summary = summarize(results) | {
-        "usage": {"embed_http_requests": embedder.http_requests, "billed_units": embedder.billed_units},
+        "usage": {"embed_http_requests": embedder.http_requests, "embed_retries": embedder.http_retries, "billed_units": embedder.billed_units},
         "git_dirty": manifest["git"]["dirty"],
     }
     (run_dir / "results.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in results))
