@@ -39,6 +39,10 @@ def main() -> int:
     print(f"  MRR: {s['mrr']}   recall@5: {s['recall@5']}   category precision@5: {s['category_precision@5']}")
     print(f"  misses@5: {', '.join(s['misses@5']) or 'none'}")
     print(f"  no-match: {s['no_match']}")
+    for field in ("by_scenario", "by_language"):
+        print(f"  {field.replace('_', ' ')}:")
+        for value, g in s[field].items():
+            print(f"    {value:<12} hit@1 {g['hit@1']} of {g['cases']}, hit@5 {g['hit@5']} of {g['cases']}, MRR {g['mrr']}")
     print(f"  API usage: {s['usage']}")
     return 0
 

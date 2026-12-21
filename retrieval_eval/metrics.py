@@ -2,6 +2,11 @@
 evals/harness/checks.py (v1.0), extended with hit@1 and hit@3."""
 
 HIT_KS = (1, 3, 5)
+UNLABELLED = "unlabelled"  # engine-v1.0 cases have no scenario or language tag
+
+
+def label(result: dict, field: str) -> str:
+    return result.get(field) or UNLABELLED
 
 
 def relevance(case: dict, product_ids: list[str], catalogue: dict[str, dict], k: int = 5) -> dict:
@@ -40,6 +45,22 @@ def score(case: dict, product_ids: list[str], catalogue: dict[str, dict], has_th
     return relevance(case, product_ids, catalogue)
 
 
+def breakdown(results: list[dict], field: str) -> dict:
+    """Match-case metrics per value of a case field (scenario or language), with counts."""
+    groups: dict[str, list[dict]] = {}
+    for r in results:
+        if r["retrieval"] == "match":
+            groups.setdefault(label(r, field), []).append(r["scores"])
+    return {
+        value: {
+            "cases": len(scores),
+            **{f"hit@{k}": sum(s[f"hit@{k}"] for s in scores) for k in HIT_KS},
+            "mrr": round(sum(s["mrr"] for s in scores) / len(scores), 3),
+        }
+        for value, scores in sorted(groups.items())
+    }
+
+
 def summarize(results: list[dict]) -> dict:
     match = [r["scores"] for r in results if r["retrieval"] == "match"]
     no_match = [r["scores"]["no_match_ok"] for r in results if r["retrieval"] == "no_match"]
@@ -64,5 +85,7 @@ def summarize(results: list[dict]) -> dict:
             if no_match and None not in no_match
             else f"not scored ({len(no_match)} cases, no threshold)"
         ),
+        "by_scenario": breakdown(results, "scenario"),
+        "by_language": breakdown(results, "language"),
     }
     return summary

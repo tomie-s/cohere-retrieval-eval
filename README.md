@@ -43,6 +43,7 @@ Run a retrieval experiment (output in `runs/`, gitignored):
 python scripts/run_retrieval.py configs/a_engine_parity.yaml           # cached vectors only
 python scripts/run_retrieval.py configs/a_baseline.yaml --allow-paid     # embed what is not cached
 python scripts/embed_tools.py configs/b_cohere_embed.yaml --allow-paid   # embed and cache the tools only
+python scripts/compare_runs.py a_baseline b_cohere_embed                 # case-by-case, latest run of each
 ```
 
 Vectors are cached in `cache/embeddings/` (gitignored), one file per provider, model and
