@@ -37,10 +37,14 @@ class EmbeddingCache:
         entry = self.entries.get(self.key(text, input_type))
         return entry["embedding"] if entry else None
 
-    def put(self, text: str, input_type: InputType, embedding: list[float]) -> None:
+    def put(self, text: str, input_type: InputType, embedding: list[float], id: str | None = None) -> None:
+        """id: what the text describes (a tool id for documents), kept for tracing only."""
         if len(embedding) != self.dimension:
             raise ValueError(f"expected a {self.dimension}-dim vector, got {len(embedding)}")
-        self.entries[self.key(text, input_type)] = {"input_type": input_type, "text": text, "embedding": embedding}
+        entry = {"input_type": input_type, "text": text, "embedding": embedding}
+        if id is not None:
+            entry["id"] = id
+        self.entries[self.key(text, input_type)] = entry
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -62,7 +66,9 @@ class CachedEmbedder:
             return cached
         return next((v for seed in self.seeds if (v := seed(text, input_type)) is not None), None)
 
-    def embed(self, texts: list[str], input_type: InputType) -> list[list[float]]:
+    def embed(self, texts: list[str], input_type: InputType, ids: list[str] | None = None) -> list[list[float]]:
+        """ids, if given, label each text (tool ids for documents) in the cache file."""
+        id_of = dict(zip(texts, ids, strict=True)) if ids is not None else {}
         missing = sorted({t for t in texts if self._lookup(t, input_type) is None})
         if missing:
             if not self.allow_paid:
@@ -75,6 +81,6 @@ class CachedEmbedder:
             for unit, count in result.billed_units.items():
                 self.billed_units[unit] = self.billed_units.get(unit, 0) + count
             for text, vector in zip(missing, result.vectors, strict=True):
-                self.cache.put(text, input_type, vector)
+                self.cache.put(text, input_type, vector, id_of.get(text))
             self.cache.save()
         return [v for t in texts if (v := self._lookup(t, input_type)) is not None]

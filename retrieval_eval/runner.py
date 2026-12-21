@@ -13,7 +13,8 @@ from pathlib import Path
 import httpx
 
 from retrieval_eval.cases import load_cases, query_text
-from retrieval_eval.config import RetrievalConfig
+from retrieval_eval.cohere_embed import CohereEmbedder
+from retrieval_eval.config import REPO_ROOT, RetrievalConfig
 from retrieval_eval.embedding_cache import CachedEmbedder, EmbeddingCache, Seed
 from retrieval_eval.interfaces import Embedder
 from retrieval_eval.manifest import RUNS_DIR, sha256_file, start_run
@@ -43,7 +44,15 @@ def make_embedder(config: RetrievalConfig, client: httpx.Client) -> tuple[Embedd
     if e.provider == "voyage":
         seeds = (engine_query_seed,) if e.model == ENGINE_MODEL else ()
         return VoyageEmbedder(e.model, e.dimension, client), seeds
+    if e.provider == "cohere":
+        return CohereEmbedder(e.model, e.dimension), ()
     raise NotImplementedError(f"no embedder for provider {e.provider!r} yet")
+
+
+def cached_embedder(config: RetrievalConfig, client: httpx.Client, allow_paid: bool) -> CachedEmbedder:
+    raw, seeds = make_embedder(config, client)
+    e = config.embedder
+    return CachedEmbedder(raw, EmbeddingCache(e.provider, e.model, e.dimension), seeds, allow_paid)
 
 
 def uses_engine_tool_vectors(config: RetrievalConfig) -> bool:
@@ -64,10 +73,53 @@ def tool_vectors(config: RetrievalConfig, embedder: CachedEmbedder, catalogue: d
     else:
         ids = sorted(catalogue)
         texts = [TEMPLATES[config.document_template](catalogue[i]) for i in ids]
-        vectors = dict(zip(ids, embedder.embed(texts, "document"), strict=True))
+        vectors = dict(zip(ids, embedder.embed(texts, "document", ids), strict=True))
     if set(vectors) != set(catalogue):
         raise RuntimeError(f"tool vectors cover {len(vectors)} tools, the catalogue has {len(catalogue)} approved")
     return vectors
+
+
+def _start(config: RetrievalConfig, config_path: Path, runs_dir: Path, step: str | None = None) -> tuple[Path, dict]:
+    run_dir = start_run(config, config_path, runs_dir=runs_dir, step=step)
+    manifest = json.loads((run_dir / "manifest.json").read_text())
+    if manifest["git"]["dirty"]:
+        print(
+            "WARNING: the git tree has uncommitted changes, so this run is not reproducible from "
+            f"{manifest['git']['sha'][:12]}. Do not report its results.",
+            file=sys.stderr,
+        )
+    return run_dir, manifest
+
+
+def embed_tools(
+    config: RetrievalConfig,
+    config_path: Path,
+    allow_paid: bool = False,
+    runs_dir: Path = RUNS_DIR,
+    embedder: CachedEmbedder | None = None,
+) -> tuple[Path, dict]:
+    """Embeds and caches the tool vectors only (no queries, no scoring), so the paid document
+    step can run and be checked on its own. Writes runs/<id>_embed-tools/summary.json."""
+    run_dir, manifest = _start(config, config_path, runs_dir, step="embed-tools")
+    catalogue = load_catalogue(config.dataset.catalogue)
+    with httpx.Client(timeout=60) as client:
+        embedder = embedder or cached_embedder(config, client, allow_paid)
+        vectors = tool_vectors(config, embedder, catalogue)
+    dimensions = sorted({len(v) for v in vectors.values()})
+    if dimensions != [config.embedder.dimension]:
+        raise RuntimeError(f"tool vectors have dimensions {dimensions}, expected {config.embedder.dimension}")
+    cache_path = embedder.cache.path
+    if cache_path.is_relative_to(REPO_ROOT):
+        cache_path = cache_path.relative_to(REPO_ROOT)
+    summary = {
+        "tools": len(vectors),
+        "dimension": config.embedder.dimension,
+        "source": "engine pinned vectors" if uses_engine_tool_vectors(config) else str(cache_path),
+        "usage": {"embed_http_requests": embedder.http_requests, "billed_units": embedder.billed_units},
+        "git_dirty": manifest["git"]["dirty"],
+    }
+    (run_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    return run_dir, summary
 
 
 def run(
@@ -83,22 +135,12 @@ def run(
             f"{config.name}: reranking is not implemented yet (Task 11, CBO-8), so this run would "
             "silently score the embedding ranking alone"
         )
-    run_dir = start_run(config, config_path, runs_dir=runs_dir)
-    manifest = json.loads((run_dir / "manifest.json").read_text())
-    if manifest["git"]["dirty"]:
-        print(
-            "WARNING: the git tree has uncommitted changes, so this run is not reproducible from "
-            f"{manifest['git']['sha'][:12]}. Do not report its results.",
-            file=sys.stderr,
-        )
+    run_dir, manifest = _start(config, config_path, runs_dir)
 
     catalogue = load_catalogue(config.dataset.catalogue)
     cases = [c for c in load_cases(config.dataset.cases) if c["retrieval"] != "skip"]
     with httpx.Client(timeout=60) as client:
-        if embedder is None:
-            raw, seeds = make_embedder(config, client)
-            e = config.embedder
-            embedder = CachedEmbedder(raw, EmbeddingCache(e.provider, e.model, e.dimension), seeds, allow_paid)
+        embedder = embedder or cached_embedder(config, client, allow_paid)
         queries = [config.query_prefix + query_text(c) for c in cases]
         query_vectors = embedder.embed(queries, "query")
         tools = tool_vectors(config, embedder, catalogue)

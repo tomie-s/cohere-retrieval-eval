@@ -122,11 +122,16 @@ def build_manifest(config: ExperimentConfig, config_path: Path, run_id: str, now
 
 
 def start_run(
-    config: ExperimentConfig, config_path: Path, runs_dir: Path = RUNS_DIR, now: datetime | None = None
+    config: ExperimentConfig,
+    config_path: Path,
+    runs_dir: Path = RUNS_DIR,
+    now: datetime | None = None,
+    step: str | None = None,
 ) -> Path:
-    """Creates runs/<UTC time>_<experiment>/ with manifest.json and returns the folder."""
+    """Creates runs/<UTC time>_<experiment>[_<step>]/ with manifest.json and returns the folder.
+    step names a run that does only part of an experiment, such as embedding the tools."""
     now = now or datetime.now(UTC)
-    run_id = f"{now:%Y%m%dT%H%M%SZ}_{config.name}"
+    run_id = f"{now:%Y%m%dT%H%M%SZ}_{config.name}" + (f"_{step}" if step else "")
     run_dir = runs_dir / run_id
     run_dir.mkdir(parents=True)  # fails if the folder exists, so a run is never overwritten
     manifest = build_manifest(config, Path(config_path).resolve(), run_id, now)

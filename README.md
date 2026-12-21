@@ -42,7 +42,12 @@ Run a retrieval experiment (output in `runs/`, gitignored):
 ```bash
 python scripts/run_retrieval.py configs/a_engine_parity.yaml           # cached vectors only
 python scripts/run_retrieval.py configs/a_baseline.yaml --allow-paid     # embed what is not cached
+python scripts/embed_tools.py configs/b_cohere_embed.yaml --allow-paid   # embed and cache the tools only
 ```
+
+Vectors are cached in `cache/embeddings/` (gitignored), one file per provider, model and
+dimension, so a rerun makes no API calls. Without `--allow-paid` a run stops before any paid
+call if a vector is missing.
 
 Each tool is embedded as the text built by the template its config names (in
 `retrieval_eval/tool_text.py`). The engine's template, `engine-v1.0-buildToolText`, joins the
