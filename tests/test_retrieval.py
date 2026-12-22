@@ -146,15 +146,6 @@ def test_post_does_not_retry_bad_request_or_auth(status):
     assert delays == []
 
 
-def test_reranker_config_is_rejected_before_any_run_folder(tmp_path):
-    path = CONFIGS_DIR / "c_voyage_rerank.yaml"
-    config = load_config(path)
-    assert isinstance(config, RetrievalConfig)
-    with pytest.raises(NotImplementedError, match="reranking"):
-        run(config, path, runs_dir=tmp_path)
-    assert list(tmp_path.iterdir()) == []
-
-
 def test_pinned_tool_vectors_only_while_template_and_catalogue_match(monkeypatch, tmp_path):
     config = load_config(CONFIGS_DIR / "a_baseline.yaml")
     assert isinstance(config, RetrievalConfig)

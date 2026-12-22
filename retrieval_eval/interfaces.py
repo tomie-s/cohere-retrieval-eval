@@ -35,6 +35,7 @@ class Reranked:
     billed_units: BilledUnits = field(default_factory=dict)
     requests: int = 1  # HTTP requests sent, retries included
     retries: int = 0
+    seconds: float | None = None  # duration of the successful request, without pacing or backoff waits
 
 
 @dataclass(frozen=True)

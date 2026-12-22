@@ -103,3 +103,22 @@ def test_uncached_rerank_needs_allow_paid(tmp_path):
     with pytest.raises(MissingRerank):
         cached.rerank("q", DOCS, top_n=2)
     assert fake.calls == []
+
+
+def test_rerank_times_only_the_successful_request(monkeypatch):
+    clock = iter([0.0, 10.0, 10.5])  # failed attempt starts; the retry starts and ends
+    monkeypatch.setattr("retrieval_eval.cohere_rerank.time.perf_counter", lambda: next(clock))
+    result = _reranker(FakeCohere(failures=(429,))).rerank("q", DOCS, top_n=2)
+    assert result.seconds == 0.5
+
+
+def test_cache_entry_without_call_metadata_still_works(tmp_path):
+    cache = RerankCache("cohere", "rerank-v3.5", tmp_path)
+    old_entry = {"query": "q", "top_n": 2, "documents_sha256": "x", "hits": [{"index": 3, "score": 0.9}, {"index": 2, "score": 0.8}]}
+    cache.path.write_text(json.dumps({cache.key("q", DOCS, 2): old_entry}))
+
+    fake = FakeCohere()
+    cached = CachedReranker(_reranker(fake), RerankCache("cohere", "rerank-v3.5", tmp_path), allow_paid=True)
+    assert [h.index for h in cached.rerank("q", DOCS, top_n=2)] == [3, 2]
+    assert cached.cache.original_call("q", DOCS, 2) == {"seconds": None, "billed_units": None}
+    assert fake.calls == []

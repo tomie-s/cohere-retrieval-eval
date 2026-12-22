@@ -5,8 +5,8 @@
 Does Cohere's Embed and Rerank improve tool retrieval in the Dascet AI Engine, and how does
 Cohere Command compare with Claude Haiku in the agent? Same queries, same metrics, different setups.
 
-**Status:** variants A and B measured (variant A reproduces the engine's hit@5 of 25 of 28
-case by case). Variants C and D, with Cohere Rerank, are next.
+**Status:** variants A, B and C measured (variant A reproduces the engine's hit@5 of 25 of 28
+case by case). Variant D, Cohere Embed with Cohere Rerank, is next.
 
 ## Variants
 
@@ -45,12 +45,13 @@ Run a retrieval experiment (output in `runs/`, gitignored):
 python scripts/run_retrieval.py configs/a_engine_parity.yaml           # cached vectors only
 python scripts/run_retrieval.py configs/a_baseline.yaml --allow-paid     # embed what is not cached
 python scripts/embed_tools.py configs/b_cohere_embed.yaml --allow-paid   # embed and cache the tools only
+python scripts/run_retrieval.py configs/c_voyage_rerank.yaml --allow-paid # one rerank call per query, 10 a minute
 python scripts/compare_runs.py a_baseline b_cohere_embed                 # case-by-case, latest run of each
 ```
 
 Vectors are cached in `cache/embeddings/` (gitignored), one file per provider, model and
-dimension, so a rerun makes no API calls. Without `--allow-paid` a run stops before any paid
-call if a vector is missing.
+dimension, and rerank results in `cache/rerank/`, so a rerun makes no API calls. Without
+`--allow-paid` a run stops before any paid call if a vector or rerank result is missing.
 
 Each tool is embedded as the text built by the template its config names (in
 `retrieval_eval/tool_text.py`). The engine's template, `engine-v1.0-buildToolText`, joins the

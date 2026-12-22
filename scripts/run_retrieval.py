@@ -4,7 +4,8 @@ Usage (from the repo root, with the venv active):
     python scripts/run_retrieval.py configs/a_engine_parity.yaml
     python scripts/run_retrieval.py configs/a_baseline.yaml --allow-paid
 
-Without --allow-paid the run uses cached vectors only and stops if any are missing.
+Without --allow-paid the run uses cached vectors and rerank results only, and stops if any are
+missing.
 """
 
 import argparse
@@ -23,7 +24,7 @@ from retrieval_eval.runner import run  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("config", type=Path)
-    parser.add_argument("--allow-paid", action="store_true", help="Embed uncached texts (paid API calls).")
+    parser.add_argument("--allow-paid", action="store_true", help="Embed or rerank what is not cached (paid API calls).")
     args = parser.parse_args()
 
     load_dotenv()
@@ -41,6 +42,8 @@ def main() -> int:
     print(f"  MRR: {s['mrr']}   recall@5: {s['recall@5']}   category precision@5: {s['category_precision@5']}")
     print(f"  misses@5: {', '.join(s['misses@5']) or 'none'}")
     print(f"  no-match: {s['no_match']}")
+    if r := s.get("candidate_recall"):
+        print(f"  correct tool in the top {r['candidates']} candidates: {r['count']} of {r['of']}")
     for field in ("by_scenario", "by_language"):
         print(f"  {field.replace('_', ' ')}:")
         for value, g in s[field].items():

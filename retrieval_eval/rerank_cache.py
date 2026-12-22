@@ -1,6 +1,7 @@
 """Local rerank cache under cache/rerank/ (gitignored), one JSON file per provider and model.
 A key covers everything that decides the answer: provider, model, query, the exact candidate
-list in order, and top_n. A different N or candidate order is a different key.
+list in order, and top_n. A different N or candidate order is a different key. Each entry also
+keeps the original call's duration and billed units, which a rerun from the cache cannot measure.
 
 `CachedReranker` wraps any Reranker: it serves cached results and only calls the provider
 for a new key, and only when paid calls are allowed."""
@@ -33,13 +34,21 @@ class RerankCache:
         entry = self.entries.get(self.key(query, documents, top_n))
         return [RerankHit(**h) for h in entry["hits"]] if entry else None
 
-    def put(self, query: str, documents: list[str], top_n: int, hits: list[RerankHit], ids: list[str] | None = None) -> None:
+    def original_call(self, query: str, documents: list[str], top_n: int) -> dict:
+        """Duration and billed units of the API call that produced a cached result. None means
+        unknown (an entry saved before these were recorded), never zero."""
+        entry = self.entries[self.key(query, documents, top_n)]
+        return {"seconds": entry.get("seconds"), "billed_units": entry.get("billed_units")}
+
+    def put(self, query: str, documents: list[str], top_n: int, result: Reranked, ids: list[str] | None = None) -> None:
         """ids: what each document is (tool ids), kept for tracing only."""
         entry: dict = {
             "query": query,
             "top_n": top_n,
             "documents_sha256": hashlib.sha256(json.dumps(documents, ensure_ascii=False).encode()).hexdigest(),
-            "hits": [{"index": h.index, "score": h.score} for h in hits],
+            "hits": [{"index": h.index, "score": h.score} for h in result.hits],
+            "seconds": result.seconds,
+            "billed_units": result.billed_units,
         }
         if ids is not None:
             entry["ids"] = ids
@@ -74,6 +83,6 @@ class CachedReranker:
         self.http_retries += result.retries
         for unit, n in result.billed_units.items():
             self.billed_units[unit] = self.billed_units.get(unit, 0) + n
-        self.cache.put(query, documents, top_n, result.hits, ids)
+        self.cache.put(query, documents, top_n, result, ids)
         self.cache.save()  # saved per call, so an interrupted run keeps what it paid for
         return result.hits

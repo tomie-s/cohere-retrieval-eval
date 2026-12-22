@@ -1,7 +1,8 @@
 """Local search over the catalogue, in the same order as the engine: cosine similarity, the
 optional similarity threshold, top k, then the Canada-only filter (match_financial_tools
 followed by searchTools in src/lib/search.ts). The filter runs after the cut, so a query can
-return fewer than k tools, exactly as in production.
+return fewer than k tools, exactly as in production. With a reranker, the shortlist is longer
+and the reranker picks the top k from it; the filter still runs last.
 
 Adapted from cosine and local_search in the engine's evals/harness/whatif.py (v1.0), with
 the threshold made optional and ties broken by id."""
@@ -34,11 +35,17 @@ def rank(query: list[float], tool_vectors: dict[str, list[float]], catalogue: di
     return sorted(hits, key=lambda h: (-h.similarity, h.id))
 
 
-def search(ranked: list[Hit], settings: Search) -> list[Hit]:
+def shortlist(ranked: list[Hit], settings: Search, n: int) -> list[Hit]:
     if settings.threshold is not None:
         ranked = [h for h in ranked if h.similarity >= settings.threshold]
-    top = ranked[: settings.top_k]
+    return ranked[:n]
+
+
+def apply_canada_filter(top: list[Hit], settings: Search) -> list[Hit]:
     if settings.canada_filter:
-        canadian = [h for h in top if h.canadian_available]
-        top = canadian or top
+        return [h for h in top if h.canadian_available] or top
     return top
+
+
+def search(ranked: list[Hit], settings: Search) -> list[Hit]:
+    return apply_canada_filter(shortlist(ranked, settings, settings.top_k), settings)

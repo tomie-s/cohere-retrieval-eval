@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -41,6 +42,14 @@ def test_variants_differ_only_where_intended():
     assert a.embedder == c.embedder and b.embedder == d.embedder
     assert a.reranker is None and b.reranker is None
     assert c.reranker == d.reranker
+
+
+@pytest.mark.parametrize("n", [10, 30])
+def test_sensitivity_configs_change_only_n(n):
+    base, other = _retrieval("c_voyage_rerank"), _retrieval(f"c_voyage_rerank_n{n}")
+    assert base.reranker is not None and base.reranker.candidates == 20
+    assert other == replace(base, name=other.name, description=other.description,
+                            reranker=replace(base.reranker, candidates=n))
 
 
 def test_engine_parity_matches_engine_settings():
