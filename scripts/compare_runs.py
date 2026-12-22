@@ -12,19 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from retrieval_eval.compare import compare  # noqa: E402
-from retrieval_eval.manifest import RUNS_DIR  # noqa: E402
-
-
-def resolve(arg: str) -> Path:
-    """A run folder, or an experiment name meaning its latest full run (not a step run)."""
-    path = Path(arg)
-    if path.is_dir():
-        return path
-    runs = sorted(p for p in RUNS_DIR.glob(f"*_{arg}") if (p / "results.jsonl").exists())
-    if not runs:
-        raise SystemExit(f"no run folder or completed run of experiment {arg!r}")
-    return runs[-1]
+from retrieval_eval.compare import CompareError, compare, resolve_run  # noqa: E402
 
 
 def rank(r: int | None) -> str:
@@ -38,7 +26,10 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Print the full comparison as JSON.")
     args = parser.parse_args()
 
-    c = compare(resolve(args.a), resolve(args.b))
+    try:
+        c = compare(resolve_run(args.a), resolve_run(args.b))
+    except CompareError as error:
+        raise SystemExit(str(error)) from None
     if args.json:
         print(json.dumps(c, indent=2))
         return 0

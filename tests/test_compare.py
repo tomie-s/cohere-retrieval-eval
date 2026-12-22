@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from retrieval_eval.compare import CompareError, compare
+from retrieval_eval.compare import CompareError, compare, rank_table, resolve_run
 from retrieval_eval.metrics import breakdown
-from scripts import compare_runs
+from scripts import compare_runs, rank_table as rank_table_script
 
 
 def _result(case_id: str, rank: int | None, language: str = "en", scenario: str = "clear") -> dict:
@@ -73,3 +73,37 @@ def test_cli_prints_comparison_for_cases_without_tags(tmp_path, monkeypatch, cap
     out = capsys.readouterr().out
     assert "1 of 2 cases changed first correct rank" in out
     assert "x         unlabelled   unlabelled" in out
+
+
+def test_rank_table_lines_up_match_cases_in_run_order(tmp_path, monkeypatch, capsys):
+    a = _run(tmp_path, "a", [_result("x", 1), _result("y", None), _result("z", 2)])
+    b = _run(tmp_path, "b", [_result("z", 2), _result("y", None), _result("x", 4)])  # order must not matter
+    c = _run(tmp_path, "c", [_result("x", None), _result("y", None), _result("z", 2)])
+    table = rank_table([a, b, c])
+    assert [r["experiment"] for r in table["runs"]] == ["a", "b", "c"]
+    assert {r["id"]: r["ranks"] for r in table["rows"]} == {"x": [1, 4, None], "y": [None] * 3, "z": [2, 2, 2]}
+
+    monkeypatch.setattr(sys, "argv", ["rank_table.py", "--disagree", str(a), str(b), str(c)])
+    assert rank_table_script.main() == 0
+    out = capsys.readouterr().out
+    assert "| x | clear | en | 1 | 4 | miss |" in out
+    assert "| z |" not in out
+    assert "Ranks differ on 1 of 3 cases. Every run misses 1." in out
+
+
+def test_rank_table_refuses_runs_over_different_cases(tmp_path):
+    a = _run(tmp_path, "a", [_result("x", 1)], cases_sha="one")
+    b = _run(tmp_path, "b", [_result("x", 1)], cases_sha="two")
+    with pytest.raises(CompareError):
+        rank_table([a, b])
+
+
+def test_resolve_run_takes_the_latest_full_run(tmp_path):
+    for stamp, full in (("20261221T000000Z", True), ("20261222T000000Z", True), ("20261223T000000Z", False)):
+        run_dir = tmp_path / f"{stamp}_a_baseline"
+        run_dir.mkdir()
+        if full:
+            (run_dir / "results.jsonl").write_text("")
+    assert resolve_run("a_baseline", tmp_path).name == "20261222T000000Z_a_baseline"
+    with pytest.raises(CompareError, match="nope"):
+        resolve_run("nope", tmp_path)

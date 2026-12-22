@@ -6,7 +6,8 @@ Does Cohere's Embed and Rerank improve tool retrieval in the Dascet AI Engine, a
 Cohere Command compare with Claude Haiku in the agent? Same queries, same metrics, different setups.
 
 **Status:** variants A to D measured (variant A reproduces the engine's hit@5 of 25 of 28
-case by case). The error analysis of where they disagree is next.
+case by case). [docs/error_analysis.md](docs/error_analysis.md) covers where they disagree and why.
+Latency and cost per variant are next.
 
 ## Variants
 
@@ -47,6 +48,7 @@ python scripts/run_retrieval.py configs/a_baseline.yaml --allow-paid     # embed
 python scripts/embed_tools.py configs/b_cohere_embed.yaml --allow-paid   # embed and cache the tools only
 python scripts/run_retrieval.py configs/c_voyage_rerank.yaml --allow-paid # one rerank call per query, 10 a minute
 python scripts/compare_runs.py a_baseline b_cohere_embed                 # case-by-case, latest run of each
+python scripts/rank_table.py a_baseline b_cohere_embed c_voyage_rerank   # first correct rank per case, any number of runs
 ```
 
 Vectors are cached in `cache/embeddings/` (gitignored), one file per provider, model and
