@@ -44,9 +44,10 @@ def test_variants_differ_only_where_intended():
     assert c.reranker == d.reranker
 
 
+@pytest.mark.parametrize("variant", ["c_voyage_rerank", "d_cohere_stack"])
 @pytest.mark.parametrize("n", [10, 30])
-def test_sensitivity_configs_change_only_n(n):
-    base, other = _retrieval("c_voyage_rerank"), _retrieval(f"c_voyage_rerank_n{n}")
+def test_sensitivity_configs_change_only_n(variant, n):
+    base, other = _retrieval(variant), _retrieval(f"{variant}_n{n}")
     assert base.reranker is not None and base.reranker.candidates == 20
     assert other == replace(base, name=other.name, description=other.description,
                             reranker=replace(base.reranker, candidates=n))

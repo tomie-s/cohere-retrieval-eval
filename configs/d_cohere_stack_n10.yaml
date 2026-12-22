@@ -1,0 +1,21 @@
+name: d_cohere_stack_n10
+description: Sensitivity check on variant D with 10 candidates. The headline result is d_cohere_stack (20).
+kind: retrieval
+dataset:
+  version: v1
+  cases: data/cases_v1.jsonl
+  catalogue: data/catalogue.jsonl
+query_prefix: "Canadian financial product discovery request: "
+document_template: engine-v1.0-buildToolText
+embedder:
+  provider: cohere
+  model: embed-v4.0
+  dimension: 1536
+reranker:
+  provider: cohere
+  model: rerank-v3.5
+  candidates: 10
+search:
+  top_k: 5
+  threshold: null
+  canada_filter: true

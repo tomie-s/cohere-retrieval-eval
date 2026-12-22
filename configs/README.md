@@ -10,7 +10,8 @@ misspelled or unknown key before a run starts. A file's `name` must match its fi
 | `b_cohere_embed.yaml` | B | embed-v4.0 | none |
 | `c_voyage_rerank.yaml` | C | voyage-3-lite | rerank-v3.5, top 20 |
 | `c_voyage_rerank_n10.yaml`, `c_voyage_rerank_n30.yaml` | C, sensitivity to N | voyage-3-lite | rerank-v3.5, top 10 or 30 |
-| `d_cohere_stack.yaml` | D | embed-v4.0 | rerank-v3.5 |
+| `d_cohere_stack.yaml` | D | embed-v4.0 | rerank-v3.5, top 20 |
+| `d_cohere_stack_n10.yaml`, `d_cohere_stack_n30.yaml` | D, sensitivity to N | embed-v4.0 | rerank-v3.5, top 10 or 30 |
 | `e_generation.yaml` | E | claude-haiku-5-5 vs command-a-03-2025 | |
 
 `a_engine_parity` reproduces the engine's production search (similarity threshold 0.45,
@@ -20,7 +21,8 @@ tuned to one embedding model does not transfer to another.
 
 With a reranker, the top N candidates by embedding go to the reranker with the same query text
 (prefix included) and the same tool text that were embedded. It returns the top 5, and the
-Canada-only filter runs last, as in variant A, so reranking is the only difference from A.
+Canada-only filter runs last, as without a reranker, so reranking is the only difference
+between C and A, and between D and B.
 N = 20 is the reported result, fixed before any rerank run. N = 10 and 30 only show how
 sensitive it is to N; picking the best N on the scored cases would overstate the gain.
 

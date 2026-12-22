@@ -81,8 +81,10 @@ And a `language`: `en` (47 cases) or `fr` (8 cases).
   top 5, Canada-only filter) on `engine-v1.0`, and must reproduce the engine's recorded
   hit@5 of 25 of 28 before any other result is trusted.
 - **No-match:** reported separately, not in the main comparison. Variant A at the engine's
-  0.45 threshold; variants C and D with a cutoff on the reranker's relevance score; variant B
-  is not reported, since it has no comparable cutoff. No cutoff is tuned on these cases.
+  0.45 threshold. Variants B, C and D have no cutoff set independently of these cases, so they
+  get no pass/fail result. For C and D, the top rerank score of each no-match case is reported
+  next to the lowest top scores of the match cases, to show how well the scores separate them.
+  This was changed on 2026-12-22, after variant C's scores had been seen.
 - **Breakdowns:** by scenario and by language, always with counts ("27 of 37"), not rates
   alone. With 37 cases, one case is about 2.7 percentage points.
 

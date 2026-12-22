@@ -5,8 +5,8 @@
 Does Cohere's Embed and Rerank improve tool retrieval in the Dascet AI Engine, and how does
 Cohere Command compare with Claude Haiku in the agent? Same queries, same metrics, different setups.
 
-**Status:** variants A, B and C measured (variant A reproduces the engine's hit@5 of 25 of 28
-case by case). Variant D, Cohere Embed with Cohere Rerank, is next.
+**Status:** variants A to D measured (variant A reproduces the engine's hit@5 of 25 of 28
+case by case). The error analysis of where they disagree is next.
 
 ## Variants
 
