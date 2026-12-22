@@ -107,7 +107,7 @@ def test_uncached_rerank_needs_allow_paid(tmp_path):
 
 def test_rerank_times_only_the_successful_request(monkeypatch):
     clock = iter([0.0, 10.0, 10.5])  # failed attempt starts; the retry starts and ends
-    monkeypatch.setattr("retrieval_eval.cohere_rerank.time.perf_counter", lambda: next(clock))
+    monkeypatch.setattr("retrieval_eval.http.time.perf_counter", lambda: next(clock))
     result = _reranker(FakeCohere(failures=(429,))).rerank("q", DOCS, top_n=2)
     assert result.seconds == 0.5
 

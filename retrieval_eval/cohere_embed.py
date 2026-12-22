@@ -51,4 +51,5 @@ class CohereEmbedder:
         for vector in vectors:
             if len(vector) != self.dimension:
                 raise ProviderError(f"Cohere returned a {len(vector)}-dim vector, expected {self.dimension}")
-        return Embeddings(vectors=vectors, billed_units={"input_tokens": tokens}, requests=count.n, retries=count.retries)
+        return Embeddings(vectors=vectors, billed_units={"input_tokens": tokens}, requests=count.n, retries=count.retries,
+                          seconds=count.seconds)

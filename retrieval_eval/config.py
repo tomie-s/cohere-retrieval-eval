@@ -206,5 +206,23 @@ def load_config(path: Path | str) -> ExperimentConfig:
 
 
 def load_prices(path: Path = PRICES_PATH) -> dict:
-    """The price table, copied whole into every manifest."""
-    return yaml.safe_load(path.read_text())
+    """The price table, copied whole into every manifest. Rejects a malformed entry, so a typo
+    cannot turn into a wrong cost. A usd of null means the price is not published."""
+    where = path.name
+    prices = _take(yaml.safe_load(path.read_text()), {"checked", "models"}, where)
+    if not isinstance(prices["models"], dict):
+        raise ConfigError(f"{where}.models: expected a mapping")
+    for model, entry in prices["models"].items():
+        at = f"{where}.models.{model}"
+        if not isinstance(entry, dict) or not entry.get("source"):
+            raise ConfigError(f"{at}: needs a source")
+        _take(entry, {"source", "units"} | (entry.keys() & {"note"}), at)
+        if not isinstance(entry["units"], dict) or not entry["units"]:
+            raise ConfigError(f"{at}.units: needs at least one billed unit")
+        for unit, price in entry["units"].items():
+            _take(price, {"usd", "per"}, f"{at}.units.{unit}")
+            _positive_int(price["per"], f"{at}.units.{unit}.per")
+            usd = price["usd"]
+            if usd is not None and (isinstance(usd, bool) or not isinstance(usd, (int, float)) or usd < 0):
+                raise ConfigError(f"{at}.units.{unit}.usd: must be null or a number of at least 0, got {usd!r}")
+    return prices

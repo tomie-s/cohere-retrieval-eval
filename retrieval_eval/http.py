@@ -37,11 +37,12 @@ class TransientError(Exception):
 
 @dataclass
 class RequestCount:
-    """Requests sent, retries included (they count toward provider rate limits), and how many
-    of them were retries."""
+    """Requests sent, retries included (they count toward provider rate limits), how many of
+    them were retries, and the time spent in the successful ones (no pacing or backoff waits)."""
 
     n: int = 0
     retries: int = 0
+    seconds: float = 0.0
 
 
 def parse_retry_after(value: str | None) -> float | None:
@@ -96,8 +97,12 @@ def with_retries[T](
         if count is not None:
             count.n += 1
             count.retries += attempt > 1
+        start = time.perf_counter()
         try:
-            return send()
+            result = send()
+            if count is not None:
+                count.seconds += time.perf_counter() - start
+            return result
         except TransientError as error:
             if attempt == attempts:
                 raise ProviderError(f"{service} {error} (gave up after {attempts} attempts)") from None

@@ -2,7 +2,7 @@
 # call's billed units, so updating a price here never needs a rerun.
 # A price of null means the provider does not publish one; those costs are reported as
 # unknown, with the billed units still recorded.
-checked: "2026-12-20"
+checked: "2026-12-22"
 
 models:
   voyage-3-lite:

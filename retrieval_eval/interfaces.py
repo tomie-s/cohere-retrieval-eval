@@ -21,6 +21,7 @@ class Embeddings:
     billed_units: BilledUnits = field(default_factory=dict)
     requests: int = 1  # HTTP requests sent, retries included (large inputs are batched)
     retries: int = 0  # how many of those requests were retries
+    seconds: float | None = None  # time in the successful requests, without backoff waits
 
 
 @dataclass(frozen=True)
