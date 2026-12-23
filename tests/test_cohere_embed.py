@@ -101,3 +101,14 @@ def test_embed_tools_caches_all_205_and_reruns_free(tmp_path):
     second = FakeCohere()
     _, summary = embed_tools(config, path, runs_dir=tmp_path / "runs2", embedder=embedder(second))
     assert second.calls == [] and summary["usage"]["embed_http_requests"] == 0
+
+
+def test_saving_keeps_what_another_run_cached_meanwhile(tmp_path):
+    mine, other = (EmbeddingCache("cohere", "m", 1, tmp_path) for _ in range(2))
+    mine.put("a", "query", [1.0])
+    other.put("b", "query", [2.0])
+    mine.save()
+    other.save()
+    saved = EmbeddingCache("cohere", "m", 1, tmp_path)
+    assert (saved.get("a", "query"), saved.get("b", "query")) == ([1.0], [2.0])
+    assert [p.name for p in tmp_path.iterdir()] == ["cohere_m_1.json"]

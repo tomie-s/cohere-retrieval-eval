@@ -15,6 +15,9 @@ CONFIGS_DIR = REPO_ROOT / "configs"
 PRICES_PATH = CONFIGS_DIR / "prices.yaml"
 
 PROVIDERS = {"voyage", "cohere", "anthropic"}
+# The one value each option can take besides the API's default. REQUIRED: every reply must be a tool
+# call. OFF: no citations, whose markup otherwise ends up inside tool calls.
+COHERE_OPTIONS = {"tool_choice": "REQUIRED", "citations": "OFF"}
 
 
 class ConfigError(ValueError):
@@ -45,6 +48,14 @@ class RerankerConfig(Model):
 
 
 @dataclass(frozen=True)
+class GeneratorConfig(Model):
+    """The options are Cohere's, see COHERE_OPTIONS."""
+
+    tool_choice: str | None = None
+    citations: str | None = None
+
+
+@dataclass(frozen=True)
 class Search:
     top_k: int
     threshold: float | None  # minimum similarity; None ranks without a cutoff
@@ -69,7 +80,7 @@ class GenerationConfig:
     description: str
     dataset: Dataset
     retrieval: RetrievalConfig  # the config behind the agent's search tool, loaded and checked
-    generators: tuple[Model, ...]
+    generators: tuple[GeneratorConfig, ...]
     runs: int
     system_prompt: Path
     tool_definitions: Path  # JSON, in the engine's format
@@ -99,6 +110,16 @@ def _model(raw: dict, where: str, extra: Set[str] = frozenset()) -> dict:
     if raw["provider"] not in PROVIDERS:
         raise ConfigError(f"{where}: provider must be one of {sorted(PROVIDERS)}")
     return raw
+
+
+def _generator(raw: dict, where: str) -> GeneratorConfig:
+    """The Cohere options may be left out: the API's defaults then apply, as they do for Claude."""
+    options = raw.keys() & COHERE_OPTIONS.keys() if isinstance(raw, dict) else set()
+    raw = _model(raw, where, options)
+    for option in sorted(options):
+        if raw["provider"] != "cohere" or raw[option] != COHERE_OPTIONS[option]:
+            raise ConfigError(f"{where}.{option}: only {COHERE_OPTIONS[option]!r} is supported, and only for cohere")
+    return GeneratorConfig(**raw)
 
 
 def _positive_int(value, where: str) -> int:
@@ -180,11 +201,16 @@ def _generation(raw: dict, where: str) -> GenerationConfig:
     keys = {"name", "description", "kind", "dataset", "retrieval", "generators", "runs", "prompt_files"}
     raw = _take(raw, keys, where)
     retrieval = _retrieval_dependency(raw["retrieval"], f"{where}.retrieval")
+    dataset = _dataset(raw["dataset"], f"{where}.dataset")
+    if retrieval.dataset.catalogue != dataset.catalogue:  # answers are scored against what was searched
+        raise ConfigError(f"{where}.dataset.catalogue: must be the catalogue {raw['retrieval']} searches")
     if not raw["generators"]:
         raise ConfigError(f"{where}.generators: needs at least one generator")
     generators = tuple(
-        Model(**_model(g, f"{where}.generators[{i}]")) for i, g in enumerate(raw["generators"])
+        _generator(g, f"{where}.generators[{i}]") for i, g in enumerate(raw["generators"])
     )
+    if len({g.model for g in generators}) < len(generators):  # runs are found by config and model
+        raise ConfigError(f"{where}.generators: a model can appear once; put other options in another config")
     prompt_files = _take(raw["prompt_files"], {"system_prompt", "tool_definitions"}, f"{where}.prompt_files")
     prompt_paths = {key: REPO_ROOT / path for key, path in prompt_files.items()}
     for key, path in prompt_paths.items():
@@ -193,7 +219,7 @@ def _generation(raw: dict, where: str) -> GenerationConfig:
     return GenerationConfig(
         name=raw["name"],
         description=raw["description"],
-        dataset=_dataset(raw["dataset"], f"{where}.dataset"),
+        dataset=dataset,
         retrieval=retrieval,
         generators=generators,
         runs=_positive_int(raw["runs"], f"{where}.runs"),

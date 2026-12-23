@@ -1,0 +1,20 @@
+name: e_generation_required
+description: >
+  Variant E, sensitivity to tool choice. Command as in e_generation, except that every reply must
+  be a tool call (Cohere's tool_choice REQUIRED). Added after the first e_generation run, where
+  Command often answered in text. Haiku has no equivalent run, so e_generation stays the
+  like-for-like comparison. One run, to stay within the trial key's monthly calls.
+kind: generation
+dataset:
+  version: v1
+  cases: data/cases_v1.jsonl
+  catalogue: data/catalogue.jsonl
+retrieval: a_engine_parity
+generators:
+  - provider: cohere
+    model: command-a-03-2025
+    tool_choice: REQUIRED
+runs: 1
+prompt_files:
+  system_prompt: prompts/engine_v1.0/system_prompt.txt
+  tool_definitions: prompts/engine_v1.0/tools.json

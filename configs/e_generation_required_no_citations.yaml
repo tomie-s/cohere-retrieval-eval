@@ -1,0 +1,19 @@
+name: e_generation_required_no_citations
+description: >
+  Variant E, sensitivity to citations. As e_generation_required, with Cohere's citations turned
+  off. Added after that run, where citation markup replaced product IDs in Command's tool calls.
+kind: generation
+dataset:
+  version: v1
+  cases: data/cases_v1.jsonl
+  catalogue: data/catalogue.jsonl
+retrieval: a_engine_parity
+generators:
+  - provider: cohere
+    model: command-a-03-2025
+    tool_choice: REQUIRED
+    citations: "OFF"  # quoted: YAML reads a bare OFF as false
+runs: 1
+prompt_files:
+  system_prompt: prompts/engine_v1.0/system_prompt.txt
+  tool_definitions: prompts/engine_v1.0/tools.json

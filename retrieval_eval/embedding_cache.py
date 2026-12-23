@@ -8,6 +8,7 @@ the engine's pinned Voyage query vectors) are checked before the provider is cal
 
 import hashlib
 import json
+import os
 from collections.abc import Callable
 from pathlib import Path
 
@@ -47,9 +48,15 @@ class EmbeddingCache:
         self.entries[self.key(text, input_type)] = entry
 
     def save(self) -> None:
+        """Keeps entries another run saved in the meantime, and replaces the file in one step, so two
+        runs at once cannot leave it half-written."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        if self.path.exists():
+            self.entries = json.loads(self.path.read_text()) | self.entries
         lines = [f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(self.entries.items())]
-        self.path.write_text("{\n" + ",\n".join(lines) + "\n}\n")
+        partial = self.path.with_name(f"{self.path.name}.{os.getpid()}.tmp")
+        partial.write_text("{\n" + ",\n".join(lines) + "\n}\n")
+        partial.replace(self.path)
 
 
 class CachedEmbedder:

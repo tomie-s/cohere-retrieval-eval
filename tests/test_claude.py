@@ -90,7 +90,7 @@ def test_text_without_a_tool_call_gets_the_reminder(prompts):
     client = FakeClient(reply({"type": "text", "text": "Hello."}, stop="end_turn"), reply(ASK))
     g = generate(client, prompts)
     assert client.requests[1]["messages"][-1] == {"role": "user", "content": "Respond by calling one of the tools."}
-    assert g.steps[0] == {"no_tool_call": "end_turn"}
+    assert g.steps[0] == {"no_tool_call": "end_turn", "text": "Hello."}
 
 
 def test_a_refusal_is_reported(prompts):

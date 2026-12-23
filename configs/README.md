@@ -14,6 +14,8 @@ misspelled or unknown key before a run starts. A file's `name` must match its fi
 | `d_cohere_stack_n10.yaml`, `d_cohere_stack_n30.yaml` | D, sensitivity to N | embed-v4.0 | rerank-v3.5, top 10 or 30 |
 | `e_engine_parity.yaml` | E, check against the engine | claude-haiku-5-5 | |
 | `e_generation.yaml` | E | claude-haiku-5-5 vs command-a-03-2025 | |
+| `e_generation_required.yaml` | E, sensitivity to tool choice | command-a-03-2025 | |
+| `e_generation_required_no_citations.yaml` | E, sensitivity to citations | command-a-03-2025 | |
 
 `a_engine_parity` reproduces the engine's production search (similarity threshold 0.45,
 top 5, Canada-only filter) and must match the engine's recorded result before anything else
@@ -23,6 +25,12 @@ tuned to one embedding model does not transfer to another.
 `e_engine_parity` runs the Python agent loop with Haiku on the engine's own 43 cases. It must stay
 within the engine's regression tolerance of its saved Haiku runs (`retrieval_eval/parity.py`)
 before Command is run.
+
+`e_generation` leaves both models free to answer in text, as the engine does, and is the
+like-for-like comparison. `e_generation_required` forces Command to call a tool in every reply. It
+was added after the first Command run and only shows how much that setting matters.
+`e_generation_required_no_citations` also turns off Cohere's citations, whose markup got into
+Command's tool calls in that run.
 
 With a reranker, the top N candidates by embedding go to the reranker with the same query text
 (prefix included) and the same tool text that were embedded. It returns the top 5, and the
@@ -67,7 +75,7 @@ dataset: {version: ..., cases: ..., catalogue: ...}
 retrieval: a_engine_parity       # retrieval config behind the agent's search tool
 generators:
   - {provider: anthropic, model: claude-haiku-5-5}
-  - {provider: cohere, model: command-a-03-2025}
+  - {provider: cohere, model: command-a-03-2025}   # optional, cohere only: tool_choice: REQUIRED, citations: "OFF"
 runs: 3                          # runs per generator
 prompt_files:
   system_prompt: prompts/engine_v1.0/system_prompt.txt

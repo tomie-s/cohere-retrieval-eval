@@ -77,6 +77,7 @@ class ClaudeSession:
             tool_call=ToolCall(tool_use.id, tool_use.name, tool_use.input) if tool_use else None,
             refused=response.stop_reason == "refusal",
             stop_reason=response.stop_reason,
+            text="" if tool_use else "".join(block.text for block in response.content if block.type == "text"),
             billed_units={
                 "input_tokens": usage.input_tokens,
                 "output_tokens": usage.output_tokens,

@@ -7,7 +7,9 @@ Cohere Command compare with Claude Haiku in the agent? Same queries, same metric
 
 **Status:** variants A to D measured (variant A reproduces the engine's hit@5 of 25 of 28
 case by case). [docs/error_analysis.md](docs/error_analysis.md) covers where they disagree and why,
-and [docs/latency_and_cost.md](docs/latency_and_cost.md) what each one costs. The generation comparison is next.
+and [docs/latency_and_cost.md](docs/latency_and_cost.md) what each one costs.
+[docs/generation.md](docs/generation.md) has the first, provisional comparison of Claude Haiku and
+Cohere Command in the agent. Its responses are still to be reviewed by hand.
 
 ## Variants
 
@@ -60,9 +62,12 @@ python scripts/run_generation.py configs/e_engine_parity.yaml --allow-paid --cas
 python scripts/run_generation.py configs/e_engine_parity.yaml --allow-paid                        # 3 runs of 43 cases
 python scripts/check_engine_parity.py                                    # compare them with the engine's saved runs, no API calls
 python scripts/replay_engine_loop.py RUN_ID                              # same requests as the engine's own loop? no API calls
+python scripts/run_generation.py configs/e_generation.yaml --allow-paid --model command-a-03-2025 --repeats 1  # one model, one run
+python scripts/run_generation.py configs/e_generation.yaml --allow-paid --resume RUN_ID   # finish a run that stopped early
+python scripts/compare_generation.py configs/e_generation.yaml configs/e_generation_required_no_citations.yaml  # models side by side, no API calls
 ```
 
-[docs/agent_port.md](docs/agent_port.md) has the result of that check.
+[docs/agent_port.md](docs/agent_port.md) has the result of the check against the engine.
 
 Vectors are cached in `cache/embeddings/` (gitignored), one file per provider, model and
 dimension, and rerank results in `cache/rerank/`, so a rerun makes no API calls. Without

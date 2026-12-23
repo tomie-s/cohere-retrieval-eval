@@ -75,6 +75,52 @@ def test_parity_config_changes_only_the_dataset_and_models():
     assert (parity.retrieval, parity.prompt_files, parity.runs) == (main.retrieval, main.prompt_files, main.runs)
 
 
+def test_the_required_config_changes_only_the_tool_choice():
+    base, forced = (load_config(CONFIGS_DIR / f"{n}.yaml") for n in ("e_generation", "e_generation_required"))
+    assert isinstance(base, GenerationConfig) and isinstance(forced, GenerationConfig)
+    assert (forced.dataset, forced.retrieval, forced.prompt_files) == (base.dataset, base.retrieval, base.prompt_files)
+    assert [g.tool_choice for g in base.generators] == [None, None]
+    assert forced.generators == (replace(base.generators[1], tool_choice="REQUIRED"),)
+
+
+def test_the_no_citations_config_changes_only_the_citations():
+    forced, off = (load_config(CONFIGS_DIR / f"e_generation_required{s}.yaml") for s in ("", "_no_citations"))
+    assert isinstance(forced, GenerationConfig) and isinstance(off, GenerationConfig)
+    assert replace(off, name=forced.name, description=forced.description, generators=forced.generators) == forced
+    assert off.generators == (replace(forced.generators[0], citations="OFF"),)
+
+
+@pytest.mark.parametrize("provider, option, value", [
+    ("anthropic", "tool_choice", "REQUIRED"), ("cohere", "tool_choice", "required"), ("cohere", "tool_choice", None),
+    ("anthropic", "citations", "OFF"), ("cohere", "citations", False),  # a bare OFF in YAML
+])
+def test_unsupported_cohere_options_rejected(tmp_path, provider, option, value):
+    raw = yaml.safe_load((CONFIGS_DIR / "e_generation.yaml").read_text())
+    raw["generators"] = [{"provider": provider, "model": "m", option: value}]
+    path = tmp_path / "e_generation.yaml"
+    path.write_text(yaml.safe_dump(raw))
+    with pytest.raises(ConfigError, match=option):
+        load_config(path)
+
+
+def test_a_model_appears_once_per_config(tmp_path):
+    raw = yaml.safe_load((CONFIGS_DIR / "e_generation.yaml").read_text())
+    raw["generators"].append(raw["generators"][1] | {"tool_choice": "REQUIRED"})
+    path = tmp_path / "e_generation.yaml"
+    path.write_text(yaml.safe_dump(raw))
+    with pytest.raises(ConfigError, match="a model can appear once"):
+        load_config(path)
+
+
+def test_the_agent_must_search_the_catalogue_it_is_scored_on(tmp_path):
+    raw = yaml.safe_load((CONFIGS_DIR / "e_generation.yaml").read_text())
+    raw["dataset"]["catalogue"] = "data/cases_v1.jsonl"  # any other existing file
+    path = tmp_path / "e_generation.yaml"
+    path.write_text(yaml.safe_dump(raw))
+    with pytest.raises(ConfigError, match="must be the catalogue a_engine_parity searches"):
+        load_config(path)
+
+
 def test_prompt_files_must_exist(tmp_path):
     raw = _generation_raw("a_engine_parity")
     raw["prompt_files"]["system_prompt"] = "prompts/nope.txt"

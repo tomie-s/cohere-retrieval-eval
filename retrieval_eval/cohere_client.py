@@ -15,6 +15,13 @@ from retrieval_eval.http import RETRY_STATUSES, ProviderError, TransientError, p
 NO_SDK_RETRIES = {"max_retries": 0}
 
 
+INVALID_TOOL_GENERATION = "INVALID_TOOL_GENERATION"
+
+
+class InvalidToolGeneration(ProviderError):
+    """HTTP 422: the model wrote a tool call the API could not read. The request itself is fine."""
+
+
 def make_client() -> Any:
     api_key = os.environ.get("COHERE_API_KEY")
     if not api_key:
@@ -31,6 +38,7 @@ def send(call: Callable[[], Any]) -> Any:
         detail = f"returned HTTP {error.status_code}: {str(error.body)[:300]}"
         if error.status_code in RETRY_STATUSES:
             raise TransientError(detail, parse_retry_after((error.headers or {}).get("retry-after"))) from None
-        raise ProviderError(f"Cohere {detail}") from None
+        invalid = error.status_code == 422 and INVALID_TOOL_GENERATION in str(error.body)
+        raise (InvalidToolGeneration if invalid else ProviderError)(f"Cohere {detail}") from None
     except httpx.TransportError as error:
         raise TransientError(type(error).__name__) from None

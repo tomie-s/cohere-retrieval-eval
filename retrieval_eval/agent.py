@@ -45,6 +45,8 @@ class ModelReply:
     tool_call: ToolCall | None  # None when the model answered in text
     refused: bool = False
     stop_reason: str | None = None
+    text: str = ""  # what the model wrote instead of a tool call
+    dropped_calls: int = 0  # further tool calls in the same reply, which the loop does not run
     billed_units: BilledUnits = field(default_factory=dict)
     requests: int = 1  # HTTP requests sent, retries included
     retries: int = 0
@@ -112,10 +114,12 @@ class _Run:
                 return self._fallback("refusal")
             call = reply.tool_call
             if call is None:
-                self.steps.append({"no_tool_call": reply.stop_reason})
+                self.steps.append({"no_tool_call": reply.stop_reason} | ({"text": reply.text} if reply.text else {}))
                 self.session.add_user_message(TOOL_REMINDER)
                 continue
             step: dict = {"tool": call.name, "input": call.input}
+            if reply.dropped_calls:
+                step["dropped_calls"] = reply.dropped_calls
             self.steps.append(step)
             try:
                 final = self._handle(call, step)
