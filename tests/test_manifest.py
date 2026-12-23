@@ -74,11 +74,12 @@ def test_prompt_hash_tracks_the_query_prefix():
 
 def test_prompt_hash_tracks_prompt_file_contents(tmp_path):
     config = load_config(CONFIGS_DIR / "e_generation.yaml")
+    assert isinstance(config, GenerationConfig)
     prompt = tmp_path / "system.txt"
     prompt.write_text("v1")
-    before = prompt_hash(replace(config, prompt_files=(prompt,)))
+    before = prompt_hash(replace(config, system_prompt=prompt))
     prompt.write_text("v2")
-    assert prompt_hash(replace(config, prompt_files=(prompt,)))["sha256"] != before["sha256"]
+    assert prompt_hash(replace(config, system_prompt=prompt))["sha256"] != before["sha256"]
 
 
 def test_interfaces_accept_a_minimal_provider():

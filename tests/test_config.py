@@ -67,6 +67,21 @@ def test_generation_config():
     assert config.retrieval == _retrieval("a_engine_parity")
 
 
+def test_parity_config_changes_only_the_dataset_and_models():
+    parity, main = (load_config(CONFIGS_DIR / f"{n}.yaml") for n in ("e_engine_parity", "e_generation"))
+    assert isinstance(parity, GenerationConfig) and isinstance(main, GenerationConfig)
+    assert parity.dataset.version == "engine-v1.0"
+    assert parity.generators == main.generators[:1]
+    assert (parity.retrieval, parity.prompt_files, parity.runs) == (main.retrieval, main.prompt_files, main.runs)
+
+
+def test_prompt_files_must_exist(tmp_path):
+    raw = _generation_raw("a_engine_parity")
+    raw["prompt_files"]["system_prompt"] = "prompts/nope.txt"
+    with pytest.raises(ConfigError, match=r"system_prompt: prompts/nope\.txt does not exist"):
+        load_config(_write(tmp_path, raw, name="e_generation"))
+
+
 def _generation_raw(retrieval) -> dict:
     return yaml.safe_load((CONFIGS_DIR / "e_generation.yaml").read_text()) | {"retrieval": retrieval}
 

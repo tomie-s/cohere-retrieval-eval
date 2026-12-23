@@ -46,6 +46,13 @@ class Generation:
     response: dict
     billed_units: BilledUnits = field(default_factory=dict)
     model_calls: int = 1  # an agent run can call the model several times
+    outcome: str = ""  # the response type, or how the run ended: fallback, refusal, agent_exhausted
+    searches: int = 0
+    requests: int = 1  # HTTP requests to the model, retries included
+    retries: int = 0
+    model_seconds: float = 0.0  # time in the successful model requests, without backoff waits
+    search_seconds: float = 0.0  # local search, plus embedding the query when it is not cached
+    steps: list[dict] = field(default_factory=list)  # each tool call, with results or the rejection
 
 
 @runtime_checkable

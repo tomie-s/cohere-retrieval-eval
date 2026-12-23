@@ -24,6 +24,9 @@ Engine tag: `v1.0`, commit `cc22ed2a298833d6a71bc0fd69b47d6ece333ded` (2026-11-2
 | `voyage_query_vectors.json` | `evals/cache/embeddings.json` at `v1.0` | `git show v1.0:<path>` | `ba141fa6ea72` | 2026-12-20 |
 | `engine_v1.0/completion-run1.json` | `evals/results/runs/completion-run1.json` at `v1.0` | `git show v1.0:<path>` | `afdc0906dade` | 2026-12-20 |
 | `engine_v1.0/regression.json` | `evals/regression.json` at `v1.0` | `git show v1.0:<path>` | `9d0281884268` | 2026-12-20 |
+| `engine_v1.0/t2-fix2-run1.json` | `evals/results/runs/t2-fix2-run1.json` at `v1.0` | `git show v1.0:<path>` | `bc4369b4c203` | 2026-12-23 |
+| `engine_v1.0/t2-fix2-run2.json` | `evals/results/runs/t2-fix2-run2.json` at `v1.0` | `git show v1.0:<path>` | `5f11f96c2c10` | 2026-12-23 |
+| `engine_v1.0/t2-fix2-run3.json` | `evals/results/runs/t2-fix2-run3.json` at `v1.0` | `git show v1.0:<path>` | `380787349b2c` | 2026-12-23 |
 | `cases_v1.jsonl` | Built from `cases.jsonl` | `scripts/build_cases_v1.py` | `f85c49a1b039` | 2026-12-20 |
 | `catalogue.jsonl` | Supabase table `financial_tools` (live) | `scripts/snapshot_catalogue.py`, read-only | `ac0223a1668b` | 2026-12-20 |
 | `voyage_tool_vectors.json` | `financial_tools.embedding` (live) | `scripts/snapshot_catalogue.py`, read-only | `2e62487048a8` | 2026-12-20 |
@@ -44,6 +47,9 @@ Engine tag: `v1.0`, commit `cc22ed2a298833d6a71bc0fd69b47d6ece333ded` (2026-11-2
   0.893 (25 of 28). The variant A reproduction is checked against it.
 - **`engine_v1.0/regression.json`**: the engine's accepted retrieval snapshot (also 25 of 28)
   and its reference runs.
+- **`engine_v1.0/t2-fix2-run1.json` to `run3.json`**: the three saved Haiku runs that
+  `regression.json` names as references (2026-11-17), with the same agent prompt and tool definitions
+  as `v1.0`. The Python agent loop is compared with them.
 - **`catalogue.jsonl`**: 210 tools, of which 205 are approved. Content fields only. Ratings,
   save counts and logo fields are left out.
 - **`voyage_tool_vectors.json`**: the engine's stored voyage-3-lite document vectors (512-dim)

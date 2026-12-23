@@ -12,12 +12,17 @@ misspelled or unknown key before a run starts. A file's `name` must match its fi
 | `c_voyage_rerank_n10.yaml`, `c_voyage_rerank_n30.yaml` | C, sensitivity to N | voyage-3-lite | rerank-v3.5, top 10 or 30 |
 | `d_cohere_stack.yaml` | D | embed-v4.0 | rerank-v3.5, top 20 |
 | `d_cohere_stack_n10.yaml`, `d_cohere_stack_n30.yaml` | D, sensitivity to N | embed-v4.0 | rerank-v3.5, top 10 or 30 |
+| `e_engine_parity.yaml` | E, check against the engine | claude-haiku-5-5 | |
 | `e_generation.yaml` | E | claude-haiku-5-5 vs command-a-03-2025 | |
 
 `a_engine_parity` reproduces the engine's production search (similarity threshold 0.45,
 top 5, Canada-only filter) and must match the engine's recorded result before anything else
 is compared. Variants A to D are compared without a threshold, because a similarity cutoff
 tuned to one embedding model does not transfer to another.
+
+`e_engine_parity` runs the Python agent loop with Haiku on the engine's own 43 cases. It must stay
+within the engine's regression tolerance of its saved Haiku runs (`retrieval_eval/parity.py`)
+before Command is run.
 
 With a reranker, the top N candidates by embedding go to the reranker with the same query text
 (prefix included) and the same tool text that were embedded. It returns the top 5, and the
@@ -64,7 +69,9 @@ generators:
   - {provider: anthropic, model: claude-haiku-5-5}
   - {provider: cohere, model: command-a-03-2025}
 runs: 3                          # runs per generator
-prompt_files: []                 # system prompt and tool definition files
+prompt_files:
+  system_prompt: prompts/engine_v1.0/system_prompt.txt
+  tool_definitions: prompts/engine_v1.0/tools.json
 ```
 
 ## Prices

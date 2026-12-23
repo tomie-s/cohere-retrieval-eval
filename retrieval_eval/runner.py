@@ -16,7 +16,7 @@ import httpx
 from retrieval_eval.cases import load_cases, query_text
 from retrieval_eval.cohere_embed import CohereEmbedder
 from retrieval_eval.cohere_rerank import CohereReranker
-from retrieval_eval.config import REPO_ROOT, RetrievalConfig
+from retrieval_eval.config import REPO_ROOT, ExperimentConfig, RetrievalConfig
 from retrieval_eval.embedding_cache import CachedEmbedder, EmbeddingCache, Seed
 from retrieval_eval.interfaces import Embedder
 from retrieval_eval.manifest import RUNS_DIR, sha256_file, start_run
@@ -125,7 +125,7 @@ def tool_vectors(config: RetrievalConfig, embedder: CachedEmbedder, catalogue: d
     return vectors
 
 
-def _start(config: RetrievalConfig, config_path: Path, runs_dir: Path, step: str | None = None) -> tuple[Path, dict]:
+def begin(config: ExperimentConfig, config_path: Path, runs_dir: Path, step: str | None = None) -> tuple[Path, dict]:
     run_dir = start_run(config, config_path, runs_dir=runs_dir, step=step)
     manifest = json.loads((run_dir / "manifest.json").read_text())
     if manifest["git"]["dirty"]:
@@ -146,7 +146,7 @@ def embed_tools(
 ) -> tuple[Path, dict]:
     """Embeds and caches the tool vectors only (no queries, no scoring), so the paid document
     step can run and be checked on its own. Writes runs/<id>_embed-tools/summary.json."""
-    run_dir, manifest = _start(config, config_path, runs_dir, step="embed-tools")
+    run_dir, manifest = begin(config, config_path, runs_dir, step="embed-tools")
     catalogue = load_catalogue(config.dataset.catalogue)
     with httpx.Client(timeout=60) as client:
         embedder = embedder or cached_embedder(config, client, allow_paid)
@@ -179,7 +179,7 @@ def run(
     # Before the run folder exists, so no manifest ever names a reranker that cannot run.
     if config.reranker is not None:
         reranker = reranker or cached_reranker(config, allow_paid)
-    run_dir, manifest = _start(config, config_path, runs_dir)
+    run_dir, manifest = begin(config, config_path, runs_dir)
 
     catalogue = load_catalogue(config.dataset.catalogue)
     cases = [c for c in load_cases(config.dataset.cases) if c["retrieval"] != "skip"]

@@ -1,0 +1,417 @@
+{
+ "source": "dascet-ai-engine v1.0, by scripts/export_engine_prompts.py",
+ "parse_tool_call": [
+  {
+   "name": "search_tools",
+   "input": {},
+   "error": "Invalid input for search_tools: query: Required"
+  },
+  {
+   "name": "search_tools",
+   "input": {
+    "query": 5
+   },
+   "error": "Invalid input for search_tools: query: Expected string, received number"
+  },
+  {
+   "name": "search_tools",
+   "input": {
+    "query": "ab"
+   },
+   "error": "Invalid input for search_tools: query: String must contain at least 3 character(s)"
+  },
+  {
+   "name": "search_tools",
+   "input": {
+    "query": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "error": "Invalid input for search_tools: query: String must contain at most 300 character(s)"
+  },
+  {
+   "name": "search_tools",
+   "input": null,
+   "error": "Invalid input for search_tools: input: Expected object, received null"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {},
+   "error": "Invalid input for ask_clarifying_question: question: Required"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "No mark"
+   },
+   "error": "Invalid input for ask_clarifying_question: question: Invalid input: must end with \"?\""
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": ""
+   },
+   "error": "Invalid input for ask_clarifying_question: question: String must contain at least 1 character(s); question: Invalid input: must end with \"?\""
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx?"
+   },
+   "error": "Invalid input for ask_clarifying_question: question: String must contain at most 200 character(s)"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "Q?",
+    "choices": [
+     "a"
+    ]
+   },
+   "error": "Invalid input for ask_clarifying_question: choices: Array must contain at least 2 element(s)"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "Q?",
+    "choices": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f"
+    ]
+   },
+   "error": "Invalid input for ask_clarifying_question: choices: Array must contain at most 5 element(s)"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "Q?",
+    "choices": [
+     "a",
+     2
+    ]
+   },
+   "error": "Invalid input for ask_clarifying_question: choices.1: Expected string, received number"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "Q?",
+    "choices": [
+     "a",
+     ""
+    ]
+   },
+   "error": "Invalid input for ask_clarifying_question: choices.1: String must contain at least 1 character(s)"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "Q?",
+    "choices": [
+     "a",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   },
+   "error": "Invalid input for ask_clarifying_question: choices.1: String must contain at most 60 character(s)"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "Q?",
+    "choices": "a"
+   },
+   "error": "Invalid input for ask_clarifying_question: choices: Expected array, received string"
+  },
+  {
+   "name": "submit_recommendation",
+   "input": {},
+   "error": "Invalid input for submit_recommendation: tools: Required; explanation: Required"
+  },
+  {
+   "name": "submit_recommendation",
+   "input": {
+    "tools": [],
+    "explanation": "e"
+   },
+   "error": "Invalid input for submit_recommendation: tools: Array must contain at least 1 element(s)"
+  },
+  {
+   "name": "submit_recommendation",
+   "input": {
+    "tools": [
+     {
+      "id": "a"
+     }
+    ],
+    "explanation": "e"
+   },
+   "error": "Invalid input for submit_recommendation: tools.0.name: Required; tools.0.why: Required"
+  },
+  {
+   "name": "submit_recommendation",
+   "input": {
+    "tools": [
+     {
+      "id": "a",
+      "name": "A",
+      "why": "  "
+     }
+    ],
+    "explanation": "e"
+   },
+   "error": "Invalid input for submit_recommendation: tools.0.why: String must contain at least 1 character(s)"
+  },
+  {
+   "name": "submit_recommendation",
+   "input": {
+    "tools": [
+     {
+      "id": "a",
+      "name": "A",
+      "why": "w"
+     }
+    ],
+    "explanation": ""
+   },
+   "error": "Invalid input for submit_recommendation: explanation: String must contain at least 1 character(s)"
+  },
+  {
+   "name": "submit_recommendation",
+   "input": {
+    "tools": "a",
+    "explanation": 1
+   },
+   "error": "Invalid input for submit_recommendation: tools: Expected array, received string; explanation: Expected string, received number"
+  },
+  {
+   "name": "search_tools",
+   "input": {
+    "query": "  save money  ",
+    "extra": 1
+   },
+   "parsed": {
+    "query": "save money"
+   }
+  },
+  {
+   "name": "search_tools",
+   "input": {
+    "query": "  a  "
+   },
+   "error": "Invalid input for search_tools: query: String must contain at least 3 character(s)"
+  },
+  {
+   "name": "search_tools",
+   "input": {
+    "query": null
+   },
+   "error": "Invalid input for search_tools: query: Expected string, received null"
+  },
+  {
+   "name": "search_tools",
+   "input": {
+    "query": true
+   },
+   "error": "Invalid input for search_tools: query: Expected string, received boolean"
+  },
+  {
+   "name": "search_tools",
+   "input": {
+    "query": {
+     "a": 1
+    }
+   },
+   "error": "Invalid input for search_tools: query: Expected string, received object"
+  },
+  {
+   "name": "search_tools",
+   "input": [],
+   "error": "Invalid input for search_tools: input: Expected object, received array"
+  },
+  {
+   "name": "search_tools",
+   "input": "save",
+   "error": "Invalid input for search_tools: input: Expected object, received string"
+  },
+  {
+   "name": "search_tools",
+   "input": {
+    "query": "\ud83d\ude00"
+   },
+   "error": "Invalid input for search_tools: query: String must contain at least 3 character(s)"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": " What is your goal? "
+   },
+   "parsed": {
+    "question": "What is your goal?"
+   }
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "error": "Invalid input for ask_clarifying_question: question: String must contain at most 200 character(s); question: Invalid input: must end with \"?\""
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "Q?",
+    "choices": null
+   },
+   "error": "Invalid input for ask_clarifying_question: choices: Expected array, received null"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "Q?",
+    "choices": [
+     ""
+    ]
+   },
+   "error": "Invalid input for ask_clarifying_question: choices.0: String must contain at least 1 character(s); choices: Array must contain at least 2 element(s)"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "Q?",
+    "choices": [
+     1
+    ]
+   },
+   "error": "Invalid input for ask_clarifying_question: choices.0: Expected string, received number; choices: Array must contain at least 2 element(s)"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": 1,
+    "choices": [
+     " a ",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     null,
+     "",
+     "b",
+     "c"
+    ]
+   },
+   "error": "Invalid input for ask_clarifying_question: question: Expected string, received number; choices: Array must contain at most 5 element(s)"
+  },
+  {
+   "name": "ask_clarifying_question",
+   "input": {
+    "question": "Q",
+    "choices": [
+     " a ",
+     " b "
+    ]
+   },
+   "error": "Invalid input for ask_clarifying_question: question: Invalid input: must end with \"?\""
+  },
+  {
+   "name": "submit_recommendation",
+   "input": {
+    "tools": [
+     {
+      "id": "a",
+      "name": "A",
+      "why": "w"
+     },
+     "x",
+     null
+    ],
+    "explanation": "e"
+   },
+   "error": "Invalid input for submit_recommendation: tools.1: Expected object, received string; tools.2: Expected object, received null"
+  },
+  {
+   "name": "submit_recommendation",
+   "input": {
+    "tools": [
+     {
+      "id": "",
+      "name": 1,
+      "why": ""
+     }
+    ],
+    "explanation": " e "
+   },
+   "error": "Invalid input for submit_recommendation: tools.0.id: String must contain at least 1 character(s); tools.0.name: Expected string, received number; tools.0.why: String must contain at least 1 character(s)"
+  },
+  {
+   "name": "submit_recommendation",
+   "input": {
+    "tools": [
+     {
+      "id": " a ",
+      "name": " A ",
+      "why": " w ",
+      "z": 1
+     }
+    ],
+    "explanation": " e "
+   },
+   "parsed": {
+    "tools": [
+     {
+      "id": " a ",
+      "name": " A ",
+      "why": "w"
+     }
+    ],
+    "explanation": "e"
+   }
+  },
+  {
+   "name": "submit_recommendation",
+   "input": {
+    "tools": [
+     {
+      "id": "a",
+      "name": "A",
+      "why": "w"
+     }
+    ]
+   },
+   "error": "Invalid input for submit_recommendation: explanation: Required"
+  },
+  {
+   "name": "delete_records",
+   "input": {
+    "all": true
+   },
+   "error": "Unknown tool: delete_records. Available tools: search_tools, ask_clarifying_question, submit_recommendation."
+  },
+  {
+   "name": "toString",
+   "input": {},
+   "error": "Unknown tool: toString. Available tools: search_tools, ask_clarifying_question, submit_recommendation."
+  }
+ ],
+ "serialize_prompt_data": [
+  {
+   "value": [
+    {
+     "name": "A & B <c>",
+     "description": null,
+     "key_features": [
+      "\u00e9\u2028",
+      "\u2029"
+     ],
+     "n": [],
+     "ok": true,
+     "o": {}
+    }
+   ],
+   "text": "[\n  {\n    \"name\": \"A \\u0026 B \\u003cc\\u003e\",\n    \"description\": null,\n    \"key_features\": [\n      \"\u00e9\\u2028\",\n      \"\\u2029\"\n    ],\n    \"n\": [],\n    \"ok\": true,\n    \"o\": {}\n  }\n]"
+  },
+  {
+   "value": [],
+   "text": "[]"
+  }
+ ]
+}

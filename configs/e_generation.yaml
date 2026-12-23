@@ -15,6 +15,7 @@ generators:
   - provider: cohere
     model: command-a-03-2025
 runs: 3
-# The engine's system prompt and tool definitions, copied from v1.0 when the agent loop is
-# ported. Empty until then.
-prompt_files: []
+# Exported from the engine's v1.0 tag by scripts/export_engine_prompts.py.
+prompt_files:
+  system_prompt: prompts/engine_v1.0/system_prompt.txt
+  tool_definitions: prompts/engine_v1.0/tools.json

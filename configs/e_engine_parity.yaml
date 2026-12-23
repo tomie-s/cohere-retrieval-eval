@@ -1,0 +1,18 @@
+name: e_engine_parity
+description: >
+  The engine's agent rebuilt in Python: Claude Haiku on the engine's own 43 cases. Must stay within
+  the engine's regression tolerance of its saved Haiku runs before Command is run.
+kind: generation
+dataset:
+  version: engine-v1.0
+  cases: data/cases.jsonl
+  catalogue: data/catalogue.jsonl
+retrieval: a_engine_parity
+generators:
+  - provider: anthropic
+    model: claude-haiku-5-5
+runs: 3
+# Exported from the engine's v1.0 tag by scripts/export_engine_prompts.py.
+prompt_files:
+  system_prompt: prompts/engine_v1.0/system_prompt.txt
+  tool_definitions: prompts/engine_v1.0/tools.json

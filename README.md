@@ -53,6 +53,17 @@ python scripts/measure_latency.py configs/a_baseline.yaml --allow-paid   # time 
 python scripts/latency_report.py                                         # latency and cost per variant, no API calls
 ```
 
+Run the agent (every run makes paid model calls):
+
+```bash
+python scripts/run_generation.py configs/e_engine_parity.yaml --allow-paid --cases inv-01 amb-01  # smoke test
+python scripts/run_generation.py configs/e_engine_parity.yaml --allow-paid                        # 3 runs of 43 cases
+python scripts/check_engine_parity.py                                    # compare them with the engine's saved runs, no API calls
+python scripts/replay_engine_loop.py RUN_ID                              # same requests as the engine's own loop? no API calls
+```
+
+[docs/agent_port.md](docs/agent_port.md) has the result of that check.
+
 Vectors are cached in `cache/embeddings/` (gitignored), one file per provider, model and
 dimension, and rerank results in `cache/rerank/`, so a rerun makes no API calls. Without
 `--allow-paid` a run stops before any paid call if a vector or rerank result is missing.
@@ -67,6 +78,7 @@ pricing and Canadian availability, one labelled line each.
 ```
 retrieval_eval/  library code: interfaces, embedders, rerankers, generators, metrics
 configs/         one YAML file per experiment
+prompts/         the agent's system prompt and tool definitions, exported from the engine v1.0 tag
 data/            catalogue and eval cases from the engine v1.0 tag (sources in data/README.md)
 scripts/         entry points and one-off checks
 tests/           offline tests; tests that call paid APIs are marked `live`

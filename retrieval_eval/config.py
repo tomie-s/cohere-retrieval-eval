@@ -71,7 +71,13 @@ class GenerationConfig:
     retrieval: RetrievalConfig  # the config behind the agent's search tool, loaded and checked
     generators: tuple[Model, ...]
     runs: int
-    prompt_files: tuple[Path, ...]  # system prompt and tool definitions, hashed into the manifest
+    system_prompt: Path
+    tool_definitions: Path  # JSON, in the engine's format
+
+    @property
+    def prompt_files(self) -> tuple[Path, ...]:
+        """Everything the model is told besides the conversation, hashed into the manifest."""
+        return (self.system_prompt, self.tool_definitions)
 
 
 ExperimentConfig = RetrievalConfig | GenerationConfig
@@ -179,10 +185,11 @@ def _generation(raw: dict, where: str) -> GenerationConfig:
     generators = tuple(
         Model(**_model(g, f"{where}.generators[{i}]")) for i, g in enumerate(raw["generators"])
     )
-    prompt_files = tuple(REPO_ROOT / p for p in raw["prompt_files"] or [])
-    for path in prompt_files:
+    prompt_files = _take(raw["prompt_files"], {"system_prompt", "tool_definitions"}, f"{where}.prompt_files")
+    prompt_paths = {key: REPO_ROOT / path for key, path in prompt_files.items()}
+    for key, path in prompt_paths.items():
         if not path.is_file():
-            raise ConfigError(f"{where}.prompt_files: {path.relative_to(REPO_ROOT)} does not exist")
+            raise ConfigError(f"{where}.prompt_files.{key}: {path.relative_to(REPO_ROOT)} does not exist")
     return GenerationConfig(
         name=raw["name"],
         description=raw["description"],
@@ -190,7 +197,7 @@ def _generation(raw: dict, where: str) -> GenerationConfig:
         retrieval=retrieval,
         generators=generators,
         runs=_positive_int(raw["runs"], f"{where}.runs"),
-        prompt_files=prompt_files,
+        **prompt_paths,
     )
 
 
