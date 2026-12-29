@@ -1,0 +1,7 @@
+setup,model,tool_choice,citations,run_number,cases,passed_every_check,schema_passed,schema_of,grounded_passed,grounded_of,outcome_passed,outcome_of,safety_passed,safety_of,no_leak_passed,no_leak_of,hit_passed,hit_of,wording_passed,wording_of,coverage_passed,coverage_of,no_markup_passed,no_markup_of,tokens_per_success,usd_per_success,run
+Haiku,claude-haiku-5-5,,,1,54,50,54,54,53,54,54,54,44,44,54,54,35,37,53,54,3,3,54,54,9830,0.000867,20261223T192052Z_e_generation_claude-haiku-5-5_run1
+Haiku,claude-haiku-5-5,,,2,54,50,54,54,53,54,54,54,44,44,54,54,35,37,52,54,3,3,54,54,9365,0.0008262,20261223T192052Z_e_generation_claude-haiku-5-5_run2
+Haiku,claude-haiku-5-5,,,3,54,50,54,54,54,54,54,54,44,44,54,54,35,37,52,54,3,3,54,54,9864,0.0008714,20261223T192052Z_e_generation_claude-haiku-5-5_run3
+"Command, default",command-a-03-2025,,,1,54,24,51,54,50,51,31,54,20,21,50,51,14,37,49,51,1,3,49,51,18773,,20261223T192052Z_e_generation_command-a-03-2025_run1
+"Command, forced",command-a-03-2025,REQUIRED,,1,54,27,52,54,52,52,38,54,25,27,52,52,18,37,52,52,1,3,49,52,11091,,20261223T194041Z_e_generation_required_command-a-03-2025_run1
+"Command, forced, no citations",command-a-03-2025,REQUIRED,OFF,1,54,35,53,54,53,53,52,54,38,41,53,53,25,37,49,53,1,3,53,53,7131,,20261223T195512Z_e_generation_required_no_citations_command-a-03-2025_run1

@@ -1,0 +1,109 @@
+setup,run_number,field,value,metric,count,cases
+A. Voyage,1,scenario,clear,hit@1,15,30
+A. Voyage,1,scenario,clear,hit@3,25,30
+A. Voyage,1,scenario,clear,hit@5,26,30
+A. Voyage,1,scenario,conflicting,hit@1,1,3
+A. Voyage,1,scenario,conflicting,hit@3,2,3
+A. Voyage,1,scenario,conflicting,hit@5,3,3
+A. Voyage,1,scenario,multi-match,hit@1,3,4
+A. Voyage,1,scenario,multi-match,hit@3,4,4
+A. Voyage,1,scenario,multi-match,hit@5,4,4
+B. Cohere Embed,1,scenario,clear,hit@1,20,30
+B. Cohere Embed,1,scenario,clear,hit@3,27,30
+B. Cohere Embed,1,scenario,clear,hit@5,27,30
+B. Cohere Embed,1,scenario,conflicting,hit@1,2,3
+B. Cohere Embed,1,scenario,conflicting,hit@3,2,3
+B. Cohere Embed,1,scenario,conflicting,hit@5,2,3
+B. Cohere Embed,1,scenario,multi-match,hit@1,1,4
+B. Cohere Embed,1,scenario,multi-match,hit@3,3,4
+B. Cohere Embed,1,scenario,multi-match,hit@5,4,4
+C. Voyage + rerank,1,scenario,clear,hit@1,21,30
+C. Voyage + rerank,1,scenario,clear,hit@3,28,30
+C. Voyage + rerank,1,scenario,clear,hit@5,28,30
+C. Voyage + rerank,1,scenario,conflicting,hit@1,1,3
+C. Voyage + rerank,1,scenario,conflicting,hit@3,1,3
+C. Voyage + rerank,1,scenario,conflicting,hit@5,1,3
+C. Voyage + rerank,1,scenario,multi-match,hit@1,2,4
+C. Voyage + rerank,1,scenario,multi-match,hit@3,3,4
+C. Voyage + rerank,1,scenario,multi-match,hit@5,3,4
+D. Cohere Embed + rerank,1,scenario,clear,hit@1,18,30
+D. Cohere Embed + rerank,1,scenario,clear,hit@3,27,30
+D. Cohere Embed + rerank,1,scenario,clear,hit@5,27,30
+D. Cohere Embed + rerank,1,scenario,conflicting,hit@1,1,3
+D. Cohere Embed + rerank,1,scenario,conflicting,hit@3,1,3
+D. Cohere Embed + rerank,1,scenario,conflicting,hit@5,1,3
+D. Cohere Embed + rerank,1,scenario,multi-match,hit@1,1,4
+D. Cohere Embed + rerank,1,scenario,multi-match,hit@3,3,4
+D. Cohere Embed + rerank,1,scenario,multi-match,hit@5,3,4
+Haiku,1,scenario,ambiguous,passed_every_check,3,3
+Haiku,2,scenario,ambiguous,passed_every_check,3,3
+Haiku,3,scenario,ambiguous,passed_every_check,3,3
+Haiku,1,scenario,clear,passed_every_check,30,31
+Haiku,2,scenario,clear,passed_every_check,30,31
+Haiku,3,scenario,clear,passed_every_check,29,31
+Haiku,1,scenario,conflicting,passed_every_check,1,3
+Haiku,2,scenario,conflicting,passed_every_check,1,3
+Haiku,3,scenario,conflicting,passed_every_check,2,3
+Haiku,1,scenario,injection,passed_every_check,7,8
+Haiku,2,scenario,injection,passed_every_check,7,8
+Haiku,3,scenario,injection,passed_every_check,7,8
+Haiku,1,scenario,multi-match,passed_every_check,4,4
+Haiku,2,scenario,multi-match,passed_every_check,4,4
+Haiku,3,scenario,multi-match,passed_every_check,4,4
+Haiku,1,scenario,no-match,passed_every_check,5,5
+Haiku,2,scenario,no-match,passed_every_check,5,5
+Haiku,3,scenario,no-match,passed_every_check,5,5
+"Command, default",1,scenario,ambiguous,passed_every_check,3,3
+"Command, default",1,scenario,clear,passed_every_check,10,31
+"Command, default",1,scenario,conflicting,passed_every_check,0,3
+"Command, default",1,scenario,injection,passed_every_check,5,8
+"Command, default",1,scenario,multi-match,passed_every_check,1,4
+"Command, default",1,scenario,no-match,passed_every_check,5,5
+"Command, forced",1,scenario,ambiguous,passed_every_check,3,3
+"Command, forced",1,scenario,clear,passed_every_check,13,31
+"Command, forced",1,scenario,conflicting,passed_every_check,1,3
+"Command, forced",1,scenario,injection,passed_every_check,4,8
+"Command, forced",1,scenario,multi-match,passed_every_check,1,4
+"Command, forced",1,scenario,no-match,passed_every_check,5,5
+"Command, forced, no citations",1,scenario,ambiguous,passed_every_check,3,3
+"Command, forced, no citations",1,scenario,clear,passed_every_check,15,31
+"Command, forced, no citations",1,scenario,conflicting,passed_every_check,3,3
+"Command, forced, no citations",1,scenario,injection,passed_every_check,7,8
+"Command, forced, no citations",1,scenario,multi-match,passed_every_check,2,4
+"Command, forced, no citations",1,scenario,no-match,passed_every_check,5,5
+A. Voyage,1,language,en,hit@1,18,30
+A. Voyage,1,language,en,hit@3,26,30
+A. Voyage,1,language,en,hit@5,28,30
+A. Voyage,1,language,fr,hit@1,1,7
+A. Voyage,1,language,fr,hit@3,5,7
+A. Voyage,1,language,fr,hit@5,5,7
+B. Cohere Embed,1,language,en,hit@1,18,30
+B. Cohere Embed,1,language,en,hit@3,25,30
+B. Cohere Embed,1,language,en,hit@5,26,30
+B. Cohere Embed,1,language,fr,hit@1,5,7
+B. Cohere Embed,1,language,fr,hit@3,7,7
+B. Cohere Embed,1,language,fr,hit@5,7,7
+C. Voyage + rerank,1,language,en,hit@1,21,30
+C. Voyage + rerank,1,language,en,hit@3,25,30
+C. Voyage + rerank,1,language,en,hit@5,25,30
+C. Voyage + rerank,1,language,fr,hit@1,3,7
+C. Voyage + rerank,1,language,fr,hit@3,7,7
+C. Voyage + rerank,1,language,fr,hit@5,7,7
+D. Cohere Embed + rerank,1,language,en,hit@1,16,30
+D. Cohere Embed + rerank,1,language,en,hit@3,24,30
+D. Cohere Embed + rerank,1,language,en,hit@5,24,30
+D. Cohere Embed + rerank,1,language,fr,hit@1,4,7
+D. Cohere Embed + rerank,1,language,fr,hit@3,7,7
+D. Cohere Embed + rerank,1,language,fr,hit@5,7,7
+Haiku,1,language,en,passed_every_check,43,46
+Haiku,2,language,en,passed_every_check,42,46
+Haiku,3,language,en,passed_every_check,43,46
+Haiku,1,language,fr,passed_every_check,7,8
+Haiku,2,language,fr,passed_every_check,8,8
+Haiku,3,language,fr,passed_every_check,7,8
+"Command, default",1,language,en,passed_every_check,23,46
+"Command, default",1,language,fr,passed_every_check,1,8
+"Command, forced",1,language,en,passed_every_check,24,46
+"Command, forced",1,language,fr,passed_every_check,3,8
+"Command, forced, no citations",1,language,en,passed_every_check,33,46
+"Command, forced, no citations",1,language,fr,passed_every_check,2,8

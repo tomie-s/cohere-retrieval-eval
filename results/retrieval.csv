@@ -1,0 +1,5 @@
+variant,label,embedder,reranker,cases,hit@1,hit@3,hit@5,mrr,median_ms,p95_ms,usd_per_1000_queries,run,timing_run
+A,Voyage,voyage-3-lite,,37,19,31,33,0.661,153,332,0.000409,20261222T204308Z_a_baseline,20261222T211535Z_a_baseline_query-latency
+B,Cohere Embed,embed-v4.0,,37,23,32,33,0.74,192,259,,20261222T204308Z_b_cohere_embed,20261222T211545Z_b_cohere_embed_query-latency
+C,Voyage + rerank,voyage-3-lite,rerank-v3.5,37,24,32,32,0.752,496,16573,,20261222T204308Z_c_voyage_rerank,20261222T211535Z_a_baseline_query-latency
+D,Cohere Embed + rerank,embed-v4.0,rerank-v3.5,37,20,31,31,0.68,459,706,,20261222T204308Z_d_cohere_stack,20261222T211545Z_b_cohere_embed_query-latency

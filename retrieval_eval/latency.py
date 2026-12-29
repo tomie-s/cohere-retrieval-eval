@@ -91,7 +91,7 @@ def _add(total: BilledUnits, units: BilledUnits) -> None:
         total[unit] = total.get(unit, 0) + n
 
 
-def _check_settings(config: RetrievalConfig, run_dir: Path, with_reranker: bool) -> None:
+def check_settings(config: RetrievalConfig, run_dir: Path, with_reranker: bool) -> None:
     """Timings count only for the settings they were measured with, so everything the run's
     manifest records about them has to match the config being reported."""
     manifest = json.loads((run_dir / "manifest.json").read_text())
@@ -111,9 +111,9 @@ def variant_report(config: RetrievalConfig, latency_run: Path, rerank_run: Path 
     variant's own run, needed only when it has a reranker."""
     if (config.reranker is None) != (rerank_run is None):
         raise LatencyError(f"{config.name}: a rerank run is needed exactly when there is a reranker")
-    _check_settings(config, latency_run, with_reranker=False)
+    check_settings(config, latency_run, with_reranker=False)
     if rerank_run:
-        _check_settings(config, rerank_run, with_reranker=True)
+        check_settings(config, rerank_run, with_reranker=True)
     embed = _rows(latency_run)
     rerank = _rows(rerank_run) if rerank_run else {}
     if rerank_run and {i: r["query"] for i, r in embed.items()} != {i: r["query"] for i, r in rerank.items()}:
