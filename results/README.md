@@ -10,6 +10,7 @@ command works only where they were made. Do not edit the files by hand.
 | `retrieval.csv` | Retrieval variants A to D, one row each: hits, MRR, latency, cost |
 | `generation.csv` | The agent setups, one row per run: every check, tokens and cost per successful request |
 | `by_group.csv` | Counts by scenario and language, one per row |
+| `by_use_case.csv` | The agent setups on clear, ambiguous and safety-sensitive requests, with time and cost. The kinds overlap, so do not add them up |
 | `retrieval_by_variant.png` | Requests with a correct product in the first 1, 3 or 5 results |
 | `generation_by_scenario.png` | Requests that passed every check, by scenario |
 | `quality_latency_cost.png` | Quality against response time, with the cost where it is known |

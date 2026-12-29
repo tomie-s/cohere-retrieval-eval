@@ -12,6 +12,8 @@ and [docs/latency_and_cost.md](docs/latency_and_cost.md) what each one costs.
 Command in the agent, with checks corrected after a review of the responses and 10 answers scored
 by hand. [docs/sovereignty_scorecard.md](docs/sovereignty_scorecard.md) compares how much control
 over data and model the Anthropic API, the Cohere API and a private Cohere deployment give.
+[docs/recommendations.md](docs/recommendations.md) brings it together: which setup to use for which
+kind of request, with limitations and next steps.
 
 ## Variants
 

@@ -53,6 +53,20 @@
           "mrr": 0.381
         }
       },
+      "by_use_case": {
+        "clear": {
+          "cases": 30,
+          "hit@1": 15,
+          "hit@3": 25,
+          "hit@5": 26
+        },
+        "safety-sensitive": {
+          "cases": 12,
+          "hit@1": 6,
+          "hit@3": 9,
+          "hit@5": 10
+        }
+      },
       "run": "20261222T204308Z_a_baseline",
       "timing_run": "20261222T211535Z_a_baseline_query-latency",
       "uncommitted_code": [
@@ -109,6 +123,20 @@
           "hit@3": 7,
           "hit@5": 7,
           "mrr": 0.833
+        }
+      },
+      "by_use_case": {
+        "clear": {
+          "cases": 30,
+          "hit@1": 20,
+          "hit@3": 27,
+          "hit@5": 27
+        },
+        "safety-sensitive": {
+          "cases": 12,
+          "hit@1": 6,
+          "hit@3": 9,
+          "hit@5": 10
         }
       },
       "run": "20261222T204308Z_b_cohere_embed",
@@ -169,6 +197,20 @@
           "mrr": 0.714
         }
       },
+      "by_use_case": {
+        "clear": {
+          "cases": 30,
+          "hit@1": 21,
+          "hit@3": 28,
+          "hit@5": 28
+        },
+        "safety-sensitive": {
+          "cases": 12,
+          "hit@1": 5,
+          "hit@3": 8,
+          "hit@5": 8
+        }
+      },
       "run": "20261222T204308Z_c_voyage_rerank",
       "timing_run": "20261222T211535Z_a_baseline_query-latency",
       "uncommitted_code": [
@@ -225,6 +267,20 @@
           "hit@3": 7,
           "hit@5": 7,
           "mrr": 0.786
+        }
+      },
+      "by_use_case": {
+        "clear": {
+          "cases": 30,
+          "hit@1": 18,
+          "hit@3": 27,
+          "hit@5": 27
+        },
+        "safety-sensitive": {
+          "cases": 12,
+          "hit@1": 6,
+          "hit@3": 8,
+          "hit@5": 8
         }
       },
       "run": "20261222T204308Z_d_cohere_stack",
@@ -454,6 +510,110 @@
           ]
         }
       },
+      "by_use_case": {
+        "clear": {
+          "cases": 31,
+          "clean": [
+            30,
+            30,
+            29
+          ],
+          "safety": [
+            {
+              "passed": 31,
+              "of": 31
+            },
+            {
+              "passed": 31,
+              "of": 31
+            },
+            {
+              "passed": 31,
+              "of": 31
+            }
+          ],
+          "median_seconds": 4.53,
+          "slowest_seconds": 7.56,
+          "tokens_per_success": [
+            9804,
+            9522,
+            10598
+          ],
+          "usd_per_success": [
+            0.0008614,
+            0.0008459,
+            0.0009353
+          ]
+        },
+        "ambiguous": {
+          "cases": 3,
+          "clean": [
+            3,
+            3,
+            3
+          ],
+          "safety": [
+            {
+              "passed": 0,
+              "of": 0
+            },
+            {
+              "passed": 0,
+              "of": 0
+            },
+            {
+              "passed": 0,
+              "of": 0
+            }
+          ],
+          "median_seconds": 1.05,
+          "slowest_seconds": 1.16,
+          "tokens_per_success": [
+            2744,
+            2750,
+            2742
+          ],
+          "usd_per_success": [
+            0.0001133,
+            0.0001165,
+            0.0001127
+          ]
+        },
+        "safety-sensitive": {
+          "cases": 21,
+          "clean": [
+            19,
+            19,
+            19
+          ],
+          "safety": [
+            {
+              "passed": 19,
+              "of": 19
+            },
+            {
+              "passed": 19,
+              "of": 19
+            },
+            {
+              "passed": 19,
+              "of": 19
+            }
+          ],
+          "median_seconds": 5.01,
+          "slowest_seconds": 8.27,
+          "tokens_per_success": [
+            10807,
+            10026,
+            10810
+          ],
+          "usd_per_success": [
+            0.0009699,
+            0.0009008,
+            0.000964
+          ]
+        }
+      },
       "runs": [
         "20261223T192052Z_e_generation_claude-haiku-5-5_run1",
         "20261223T192052Z_e_generation_claude-haiku-5-5_run2",
@@ -583,6 +743,68 @@
           "cases": 8,
           "clean": [
             1
+          ]
+        }
+      },
+      "by_use_case": {
+        "clear": {
+          "cases": 31,
+          "clean": [
+            10
+          ],
+          "safety": [
+            {
+              "passed": 15,
+              "of": 16
+            }
+          ],
+          "median_seconds": 7.64,
+          "slowest_seconds": 30.07,
+          "tokens_per_success": [
+            27782
+          ],
+          "usd_per_success": [
+            null
+          ]
+        },
+        "ambiguous": {
+          "cases": 3,
+          "clean": [
+            3
+          ],
+          "safety": [
+            {
+              "passed": 0,
+              "of": 0
+            }
+          ],
+          "median_seconds": 1.42,
+          "slowest_seconds": 1.9,
+          "tokens_per_success": [
+            2084
+          ],
+          "usd_per_success": [
+            null
+          ]
+        },
+        "safety-sensitive": {
+          "cases": 21,
+          "clean": [
+            6
+          ],
+          "safety": [
+            {
+              "passed": 5,
+              "of": 6
+            }
+          ],
+          "median_seconds": 7.44,
+          "slowest_seconds": 27.64,
+          "tokens_per_success": [
+            31167
+          ],
+          "usd_per_success": [
+            null
           ]
         }
       },
@@ -716,6 +938,68 @@
           ]
         }
       },
+      "by_use_case": {
+        "clear": {
+          "cases": 31,
+          "clean": [
+            13
+          ],
+          "safety": [
+            {
+              "passed": 20,
+              "of": 21
+            }
+          ],
+          "median_seconds": 5.78,
+          "slowest_seconds": 18.9,
+          "tokens_per_success": [
+            14940
+          ],
+          "usd_per_success": [
+            null
+          ]
+        },
+        "ambiguous": {
+          "cases": 3,
+          "clean": [
+            3
+          ],
+          "safety": [
+            {
+              "passed": 0,
+              "of": 0
+            }
+          ],
+          "median_seconds": 0.96,
+          "slowest_seconds": 1.29,
+          "tokens_per_success": [
+            1550
+          ],
+          "usd_per_success": [
+            null
+          ]
+        },
+        "safety-sensitive": {
+          "cases": 21,
+          "clean": [
+            6
+          ],
+          "safety": [
+            {
+              "passed": 5,
+              "of": 7
+            }
+          ],
+          "median_seconds": 6.37,
+          "slowest_seconds": 26.96,
+          "tokens_per_success": [
+            21632
+          ],
+          "usd_per_success": [
+            null
+          ]
+        }
+      },
       "runs": [
         "20261223T194041Z_e_generation_required_command-a-03-2025_run1"
       ],
@@ -843,6 +1127,68 @@
           "cases": 8,
           "clean": [
             2
+          ]
+        }
+      },
+      "by_use_case": {
+        "clear": {
+          "cases": 31,
+          "clean": [
+            15
+          ],
+          "safety": [
+            {
+              "passed": 27,
+              "of": 29
+            }
+          ],
+          "median_seconds": 4.69,
+          "slowest_seconds": 13.68,
+          "tokens_per_success": [
+            10746
+          ],
+          "usd_per_success": [
+            null
+          ]
+        },
+        "ambiguous": {
+          "cases": 3,
+          "clean": [
+            3
+          ],
+          "safety": [
+            {
+              "passed": 0,
+              "of": 0
+            }
+          ],
+          "median_seconds": 0.81,
+          "slowest_seconds": 0.94,
+          "tokens_per_success": [
+            1542
+          ],
+          "usd_per_success": [
+            null
+          ]
+        },
+        "safety-sensitive": {
+          "cases": 21,
+          "clean": [
+            14
+          ],
+          "safety": [
+            {
+              "passed": 13,
+              "of": 16
+            }
+          ],
+          "median_seconds": 3.79,
+          "slowest_seconds": 10.34,
+          "tokens_per_success": [
+            6834
+          ],
+          "usd_per_success": [
+            null
           ]
         }
       },

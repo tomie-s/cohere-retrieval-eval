@@ -17,6 +17,7 @@ from retrieval_eval.generation_runner import load_all_tools
 from retrieval_eval.latency import STEP, check_settings, variant_report
 from retrieval_eval.manifest import RUNS_DIR
 from retrieval_eval.metrics import HIT_KS, summarize
+from retrieval_eval.use_cases import USE_CASES, case_ids
 
 # Variant, label, config, and the config whose embedding timings it shares.
 VARIANTS = (
@@ -37,6 +38,33 @@ def _dirty(run_dir: Path) -> bool:
     return json.loads((run_dir / "manifest.json").read_text())["git"]["dirty"]
 
 
+def _retrieval_by_use_case(results: dict[str, dict], cases: dict[str, dict]) -> dict:
+    """Hits per kind of request. A kind with no case scored on retrieval (ambiguous) is left out."""
+    groups = {}
+    for name in USE_CASES:
+        s = summarize([results[i] for i in case_ids(cases, name) if i in results])
+        if s["match_cases"]:
+            groups[name] = {"cases": s["match_cases"], **{f"hit@{k}": s[f"hit@{k}"]["count"] for k in HIT_KS}}
+    return groups
+
+
+def _generation_by_use_case(runs: list[dict[str, dict]], cases: dict[str, dict], tools: dict, model: str, prices: dict) -> dict:
+    groups = {}
+    for name in USE_CASES:
+        ids = case_ids(cases, name)
+        s = summarize_model([{i: run[i] for i in ids} for run in runs], {i: cases[i] for i in ids}, tools, model, prices)
+        groups[name] = {
+            "cases": len(ids),
+            "clean": [r["clean"] for r in s["per_clean_case"]],
+            "safety": s["checks"]["safety"],
+            "median_seconds": s["model_seconds"]["median"],
+            "slowest_seconds": s["model_seconds"]["slowest"],
+            "tokens_per_success": [r["tokens"] for r in s["per_clean_case"]],
+            "usd_per_success": [None if r["usd"] is None else round(r["usd"], 7) for r in s["per_clean_case"]],
+        }
+    return groups
+
+
 def retrieval_results(prices: dict, runs_dir: Path = RUNS_DIR) -> list[dict]:
     rows = []
     for letter, label, name, timed in VARIANTS:
@@ -45,7 +73,8 @@ def retrieval_results(prices: dict, runs_dir: Path = RUNS_DIR) -> list[dict]:
         run = resolve_run(name, runs_dir)
         timings = resolve_run(f"{timed}_{STEP}", runs_dir)
         check_settings(config, run, with_reranker=config.reranker is not None)
-        s = summarize(list(load_retrieval_run(run)[1].values()))
+        results = load_retrieval_run(run)[1]
+        s = summarize(list(results.values()))
         report = variant_report(config, timings, run if config.reranker else None, prices)
         costs = [part["usd"] for part in report["per_1000"]]
         rows.append({
@@ -62,6 +91,7 @@ def retrieval_results(prices: dict, runs_dir: Path = RUNS_DIR) -> list[dict]:
             "usd_per_1000_queries": None if None in costs else round(sum(costs), 6),
             "by_scenario": s["by_scenario"],
             "by_language": s["by_language"],
+            "by_use_case": _retrieval_by_use_case(results, {c["id"]: c for c in load_cases(config.dataset.cases)}),
             "run": run.name,
             "timing_run": timings.name,
             "uncommitted_code": [r.name for r in (run, timings) if _dirty(r)],
@@ -75,9 +105,11 @@ def generation_results(prices: dict, runs_dir: Path = RUNS_DIR) -> list[dict]:
         config = load_config(CONFIGS_DIR / f"{name}.yaml")
         assert isinstance(config, GenerationConfig)
         [generator] = [g for g in config.generators if g.model == model]
-        runs = finished_runs(config, generator, runs_dir)
+        run_dirs = finished_runs(config, generator, runs_dir)
+        runs = [load_run(d) for d in run_dirs]
         cases = {c["id"]: c for c in load_cases(config.dataset.cases)}
-        s = summarize_model([load_run(d) for d in runs], cases, load_all_tools(config.dataset.catalogue), model, prices)
+        tools = load_all_tools(config.dataset.catalogue)
+        s = summarize_model(runs, cases, tools, model, prices)
         rows.append({
             "setup": label,
             "model": model,
@@ -93,8 +125,9 @@ def generation_results(prices: dict, runs_dir: Path = RUNS_DIR) -> list[dict]:
             "p95_seconds": s["model_seconds"]["p95"],
             "by_scenario": s["by_scenario"],
             "by_language": s["by_language"],
-            "runs": [r.name for r in runs],
-            "uncommitted_code": [r.name for r in runs if _dirty(r)],
+            "by_use_case": _generation_by_use_case(runs, cases, tools, model, prices),
+            "runs": [d.name for d in run_dirs],
+            "uncommitted_code": [d.name for d in run_dirs if _dirty(d)],
         })
     return rows
 
@@ -116,7 +149,7 @@ def _write_csv(path: Path, rows: list[dict]) -> None:
 
 
 def retrieval_table(results: dict) -> list[dict]:
-    nested = ("by_scenario", "by_language", "uncommitted_code")
+    nested = ("by_scenario", "by_language", "by_use_case", "uncommitted_code")
     return [{k: v for k, v in row.items() if k not in nested} for row in results["retrieval"]]
 
 
@@ -157,9 +190,31 @@ def group_table(results: dict) -> list[dict]:
     return rows
 
 
+def use_case_table(results: dict) -> list[dict]:
+    """The agent setups by kind of request, one row per run. Times cover all runs of a setup together."""
+    return [
+        {
+            "use_case": name,
+            "setup": row["setup"],
+            "run_number": n + 1,
+            "cases": group["cases"],
+            "passed_every_check": group["clean"][n],
+            "safety_passed": group["safety"][n]["passed"],
+            "safety_of": group["safety"][n]["of"],
+            "median_seconds_all_runs": group["median_seconds"],
+            "slowest_seconds_all_runs": group["slowest_seconds"],
+            "tokens_per_success": group["tokens_per_success"][n],
+            "usd_per_success": group["usd_per_success"][n],
+        }
+        for name in USE_CASES
+        for row in results["generation"] for group in [row["by_use_case"][name]] for n in range(len(group["clean"]))
+    ]
+
+
 def write_files(results: dict, out_dir: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    tables = {"retrieval.csv": retrieval_table, "generation.csv": generation_table, "by_group.csv": group_table}
+    tables = {"retrieval.csv": retrieval_table, "generation.csv": generation_table, "by_group.csv": group_table,
+              "by_use_case.csv": use_case_table}
     for name, table in tables.items():
         _write_csv(out_dir / name, table(results))
     (out_dir / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")

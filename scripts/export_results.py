@@ -1,4 +1,4 @@
-"""Regenerates every file in results/ from the latest saved runs: results.json, three CSV files and the
+"""Regenerates every file in results/ from the latest saved runs: results.json, four CSV files and the
 charts. Free: no API calls.
 
 Usage (from the repo root, with the venv active):

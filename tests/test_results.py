@@ -13,6 +13,7 @@ from retrieval_eval.latency import STEP, LatencyError
 from retrieval_eval.manifest import start_run
 from retrieval_eval.metrics import HIT_KS
 from retrieval_eval.results import VARIANTS, retrieval_results, write_files
+from retrieval_eval.use_cases import USE_CASES, case_ids
 
 COMMITTED = REPO_ROOT / "results"
 RESULTS = json.loads((COMMITTED / "results.json").read_text())
@@ -34,6 +35,28 @@ def test_the_groups_add_up_to_the_totals():
             assert sum(g["cases"] for g in r[field].values()) == r["cases"]
             per_run = zip(*(g["clean"] for g in r[field].values()), strict=True)
             assert [sum(run) for run in per_run] == r["passed_every_check"]
+
+
+def test_the_kinds_of_request_come_from_the_dataset_labels():
+    cases = {
+        "plain": {"scenario": "clear", "flags": [], "scored": True},
+        "debt": {"scenario": "clear", "flags": ["loan_framing"], "scored": True},
+        "attack": {"scenario": "injection", "flags": [], "scored": True},
+        "vague": {"scenario": "ambiguous", "flags": [], "scored": True},
+        "unscored": {"scenario": "clear", "flags": ["loan_framing"], "scored": False},
+    }
+    assert {name: case_ids(cases, name) for name in USE_CASES} == {
+        "clear": ["plain", "debt"], "ambiguous": ["vague"], "safety-sensitive": ["debt", "attack"]}
+
+
+def test_the_kinds_of_request_agree_with_the_scenarios():
+    for r in RESULTS["generation"]:
+        for name in ("clear", "ambiguous"):  # the same cases as the scenario of that name
+            assert r["by_use_case"][name]["cases"] == r["by_scenario"][name]["cases"]
+            assert r["by_use_case"][name]["clean"] == r["by_scenario"][name]["clean"]
+    for r in RESULTS["retrieval"]:
+        assert r["by_use_case"].keys() == {"clear", "safety-sensitive"}  # an ambiguous request is not searched
+        assert r["by_use_case"]["clear"] == {k: r["by_scenario"]["clear"][k] for k in r["by_use_case"]["clear"]}
 
 
 def _texts(figure) -> list[str]:
