@@ -10,7 +10,8 @@ case by case). [docs/error_analysis.md](docs/error_analysis.md) covers where the
 and [docs/latency_and_cost.md](docs/latency_and_cost.md) what each one costs.
 [docs/generation.md](docs/generation.md) has the provisional comparison of Claude Haiku and Cohere
 Command in the agent, with checks corrected after a review of the responses and 10 answers scored
-by hand.
+by hand. [docs/sovereignty_scorecard.md](docs/sovereignty_scorecard.md) compares how much control
+over data and model the Anthropic API, the Cohere API and a private Cohere deployment give.
 
 ## Variants
 
