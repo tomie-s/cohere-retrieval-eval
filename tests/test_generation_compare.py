@@ -17,6 +17,8 @@ from scripts import compare_generation
 CATALOGUE = load_all_tools(REPO_ROOT / "data" / "catalogue.jsonl")
 CASES = {c["id"]: c for c in load_cases(REPO_ROOT / "data" / "cases_v1.jsonl") if c["id"] in ("amb-01", "inv-01")}
 
+PRICES = {"models": {"m": {"units": {"input_tokens": {"usd": 1.0, "per": 10}}}}}
+
 
 def row(response: dict | None, seconds: float, steps: list[dict] | None = None) -> dict:
     return {"status": 200 if response else 502, "response": response, "steps": steps or [], "usage": {
@@ -32,7 +34,7 @@ def test_counts_are_kept_per_run():
         {"amb-01": row(ASKED, 1.0), "inv-01": row(ASKED, 2.0, [{"tool": "x", "error": "e", "dropped_calls": 2}])},
         {"amb-01": row(None, 9.0, [{"no_tool_call": "COMPLETE"}, {"no_tool_call": "INVALID_TOOL_GENERATION"}]), "inv-01": row(ASKED, 3.0)},
     ]
-    s = summarize_model(runs, CASES, CATALOGUE)
+    s = summarize_model(runs, CASES, CATALOGUE, "m", PRICES)
     assert s["checks"]["outcome"] == [{"passed": 1, "of": 2}, {"passed": 0, "of": 2}]
     assert s["by_scenario"]["ambiguous"] == {"cases": 1, "clean": [1, 0]}
     assert s["by_scenario"]["clear"] == {"cases": 1, "clean": [0, 0]}
@@ -46,14 +48,45 @@ def test_counts_are_kept_per_run():
 
 def test_cases_without_a_scenario_or_language_have_no_breakdown():
     cases = {cid: {k: v for k, v in c.items() if k not in ("scenario", "language")} for cid, c in CASES.items()}
-    s = summarize_model([{cid: row(ASKED, 1.0) for cid in cases}], cases, CATALOGUE)
+    s = summarize_model([{cid: row(ASKED, 1.0) for cid in cases}], cases, CATALOGUE, "m", PRICES)
     assert s["by_scenario"] == s["by_language"] == {}
     assert s["checks"]["outcome"] == [{"passed": 1, "of": 2}]
 
 
+def test_cost_per_clean_case_includes_the_failed_cases():
+    [r] = summarize_model([{cid: row(ASKED, 1.0) for cid in CASES}], CASES, CATALOGUE, "m", PRICES)["per_clean_case"]
+    assert r == {"clean": 1, "tokens": 20, "usd": 2.0}  # 2 cases at 10 tokens each, and 1 was clean
+    unpublished = {"models": {"m": {"units": {"input_tokens": {"usd": None, "per": 10}}}}}
+    [r] = summarize_model([{cid: row(ASKED, 1.0) for cid in CASES}], CASES, CATALOGUE, "m", unpublished)["per_clean_case"]
+    assert r == {"clean": 1, "tokens": 20, "usd": None}
+    [r] = summarize_model([{cid: row(None, 1.0) for cid in CASES}], CASES, CATALOGUE, "m", PRICES)["per_clean_case"]
+    assert r == {"clean": 0, "tokens": None, "usd": None}
+
+
+def test_a_case_without_recorded_usage_makes_the_total_unknown():
+    rows = {cid: row(ASKED, 1.0) for cid in CASES}
+    rows["inv-01"]["usage"]["billed_units"] = {}
+    [r] = summarize_model([rows], CASES, CATALOGUE, "m", PRICES)["per_clean_case"]
+    assert r == {"clean": 1, "tokens": None, "usd": None}
+
+
+def test_a_run_with_no_valid_answer_keeps_every_check():
+    s = summarize_model([{cid: row(None, 1.0) for cid in CASES}], CASES, CATALOGUE, "m", PRICES)
+    assert s["checks"]["no_markup"] == [{"passed": 0, "of": 0}]
+
+
+def test_the_engines_checks_can_still_be_used():
+    asked = {"type": "clarification", "question": "Is the <co>best</co: 0:[0]> goal saving?"}
+    runs = [{cid: row(asked, 1.0) for cid in CASES}]
+    reviewed = summarize_model(runs, CASES, CATALOGUE, "m", PRICES)
+    engine = summarize_model(runs, CASES, CATALOGUE, "m", PRICES, engine_checks=True)
+    assert reviewed["checks"]["no_markup"] == [{"passed": 0, "of": 2}]
+    assert "no_markup" not in engine["checks"]
+
+
 def test_an_incomplete_run_is_refused():
     with pytest.raises(CompareError, match="1 cases"):
-        summarize_model([{"amb-01": row(ASKED, 1.0)}], CASES, CATALOGUE)
+        summarize_model([{"amb-01": row(ASKED, 1.0)}], CASES, CATALOGUE, "m", PRICES)
 
 
 GENERATOR = GeneratorConfig("cohere", "m")
@@ -148,6 +181,7 @@ def test_configs_with_the_same_model_and_options_get_their_own_columns(tmp_path,
         finish(config, tmp_path / "runs", f"20260101T000000Z_{config.name}_m_run1")])
     monkeypatch.setattr(compare_generation, "load_run", lambda run_dir: {
         c["id"]: row(ASKED, seconds[run_dir.name.split("_")[1]]) for c in cases})
+    monkeypatch.setattr(compare_generation, "load_prices", lambda: PRICES)
     monkeypatch.setattr(sys, "argv", ["compare_generation.py", *map(str, paths)])
     assert compare_generation.main() == 0
     lines = [line.split() for line in capsys.readouterr().out.splitlines()]

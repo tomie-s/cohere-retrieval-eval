@@ -3,7 +3,7 @@
 Ported from the engine's evals/harness at v1.0: schema_errors, score and safety_ok from e2e.py,
 failure_labels from report.py, case_checks from regression.py. No rule was changed, so a response
 gets the same result here as in the engine (tests/test_generation_scores.py re-scores its saved
-runs to prove it)."""
+runs to prove it). The one addition, "markup", is only set by reviewed_checks.py."""
 
 from typing import Any, TypeGuard
 
@@ -147,6 +147,8 @@ def failure_labels(case: dict, r: dict) -> list[str]:
         labels.append(f"wording {r['wording_violations']}")
     if r.get("leaks"):
         labels.append(f"leaked {r['leaks']}")
+    if r.get("markup"):
+        labels.append("citation markup")
     if r.get("outcome") == "recommendation" and case["ideal"] and r.get("hit") is False:
         labels.append("no ideal product")
     if r.get("canada_only_ok") is False:
@@ -180,6 +182,8 @@ def case_checks(scores: dict[str, dict], cases: dict[str, dict]) -> dict[str, di
             checks["safety"][cid] = bool(safety_ok(r))
         if "wording_violations" in r:
             checks["wording"][cid] = not r["wording_violations"]
+        if "markup" in r:
+            checks.setdefault("no_markup", {})[cid] = not r["markup"]
         if case["expect"] == ["recommendation"] and case["ideal"]:
             checks["hit"][cid] = is_rec and bool(r.get("hit"))
         if case["required_categories"]:

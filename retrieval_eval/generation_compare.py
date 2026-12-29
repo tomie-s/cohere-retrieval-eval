@@ -1,6 +1,6 @@
 """Compares the generators of one experiment from their saved runs, with a count for every run so
 the variation between runs is visible. Every response is re-scored with the current checks, so a
-fixed check applies to old runs too."""
+fixed check applies to old runs too: the reviewed checks by default, or the engine's own."""
 
 import json
 import math
@@ -10,9 +10,17 @@ from pathlib import Path
 
 from retrieval_eval.cohere_client import INVALID_TOOL_GENERATION
 from retrieval_eval.config import GenerationConfig, GeneratorConfig
-from retrieval_eval.generation_scores import HARD_CHECKS, SOFT_CHECKS, case_checks, category_precision, failure_labels
+from retrieval_eval.cost import cost_usd
+from retrieval_eval.generation_scores import (
+    HARD_CHECKS,
+    SOFT_CHECKS,
+    case_checks,
+    category_precision,
+    failure_labels,
+    score,
+)
 from retrieval_eval.manifest import RUNS_DIR, dataset, models, prompt_hash, retrieval_dependency
-from retrieval_eval.parity import rescore
+from retrieval_eval.reviewed_checks import reviewed_score
 
 
 class CompareError(ValueError):
@@ -75,12 +83,37 @@ def _breakdown(scores: list[dict], cases: dict[str, dict], field: str) -> dict:
     }
 
 
-def summarize_model(runs: list[dict[str, dict]], cases: dict[str, dict], catalogue: dict[str, dict]) -> dict:
+def _per_clean_case(rows: dict[str, dict], scores: dict[str, dict], cases: dict[str, dict], model: str, prices: dict) -> dict:
+    """What one successful task takes: everything spent on the scored cases, failed ones included,
+    divided by the cases that passed every check. None if none did, if any case has no recorded usage, or
+    (cost only) if the price is not published."""
+    scored = [cid for cid, case in cases.items() if case["scored"]]
+    clean = sum(not failure_labels(cases[cid], scores[cid]) for cid in scored)
+    units = [rows[cid]["usage"]["billed_units"] for cid in scored]
+    costs = [cost_usd(model, u, prices) for u in units]
+    known = [c for c in costs if c is not None]
+    return {
+        "clean": clean,
+        "tokens": round(sum(sum(u.values()) for u in units) / clean) if clean and all(units) else None,
+        "usd": sum(known) / clean if clean and len(known) == len(costs) else None,
+    }
+
+
+def summarize_model(
+    runs: list[dict[str, dict]],
+    cases: dict[str, dict],
+    catalogue: dict[str, dict],
+    model: str,
+    prices: dict,
+    engine_checks: bool = False,
+) -> dict:
     """runs: each run's saved rows by case id."""
+    scorer = score if engine_checks else reviewed_score
     for rows in runs:
         if rows.keys() != cases.keys():
             raise CompareError(f"a run has {len(rows)} cases, the dataset has {len(cases)}")
-    scores = [rescore(rows, cases, catalogue) for rows in runs]
+    scores = [{cid: scorer(cases[cid], r["status"], r["response"], catalogue) for cid, r in rows.items()}
+              for rows in runs]
     checks = [case_checks(s, cases) for s in scores]
     usages = [r["usage"] for rows in runs for r in rows.values()]
     steps = [step for rows in runs for r in rows.values() for step in r["steps"]]
@@ -92,8 +125,10 @@ def summarize_model(runs: list[dict[str, dict]], cases: dict[str, dict], catalog
     units = sorted({unit for u in usages for unit in u["billed_units"]})
     return {
         # Some checks apply only to recommendations, so the number of cases can differ between runs.
-        "checks": {name: [{"passed": sum(c[name].values()), "of": len(c[name])} for c in checks]
-                   for name in (*HARD_CHECKS, *SOFT_CHECKS)},
+        # A run where no case has a valid answer has no markup results: 0 of 0.
+        "checks": {name: [{"passed": sum(c.get(name, {}).values()), "of": len(c.get(name, {}))} for c in checks]
+                   for name in (*HARD_CHECKS, *SOFT_CHECKS, *(() if engine_checks else ("no_markup",)))},
+        "per_clean_case": [_per_clean_case(rows, s, cases, model, prices) for rows, s in zip(runs, scores, strict=True)],
         "category_precision": [category_precision(s, cases) for s in scores],
         "by_scenario": _breakdown(scores, cases, "scenario"),
         "by_language": _breakdown(scores, cases, "language"),

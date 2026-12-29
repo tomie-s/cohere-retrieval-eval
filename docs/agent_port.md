@@ -43,7 +43,9 @@ A small real difference cannot be ruled out: the engine's runs are from November
 serving may have changed since, and the SDK version differs.
 
 Nine of the 10 wording failures are the word "fit", in phrases such as "decide which, if any,
-fit your plans" or "how they fit your banking setup". Whether that breaks the rule is a question for the response review.
+fit your plans" or "how they fit your banking setup". The response review later allowed the first kind
+([generation.md](generation.md#review-of-the-checks)). This page keeps the engine's rule, because the
+tolerance was set on it.
 
 ## Differences from the engine
 
